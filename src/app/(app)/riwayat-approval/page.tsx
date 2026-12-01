@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+
 import {
   ArrowRight,
   CalendarDays,
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import {
   formatDateRange,
   formatDateTime,
@@ -36,15 +38,40 @@ export const metadata: Metadata = {
   title: "Riwayat Approval",
 };
 
-export default async function ApprovalHistoryPage() {
+type ApprovalFilter = "ALL" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+const APPROVAL_FILTERS: Array<{ value: ApprovalFilter; label: string }> = [
+  { value: "ALL", label: "Semua" },
+  { value: "APPROVED", label: "Disetujui" },
+  { value: "REJECTED", label: "Ditolak" },
+  { value: "CANCELLED", label: "Dibatalkan" },
+];
+
+function parseApprovalFilter(
+  value: string | string[] | undefined,
+): ApprovalFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return APPROVAL_FILTERS.some((filter) => filter.value === raw)
+    ? (raw as ApprovalFilter)
+    : "ALL";
+}
+
+export default async function ApprovalHistoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string | string[] }>;
+}) {
   const user = await requireStaff();
+  const params = await searchParams;
+  const filter = parseApprovalFilter(params.status);
+
+  await syncExpiredPermissionRequests();
 
   const approvals = await prisma.approval.findMany({
     where: {
       approverId: user.id,
-      status: {
-        in: ["APPROVED", "REJECTED"],
-      },
+      ...(filter === "ALL" ? {} : { status: filter }),
     },
     orderBy: {
       actedAt: "desc",
@@ -62,6 +89,9 @@ export default async function ApprovalHistoryPage() {
     },
   });
 
+  const activeLabel =
+    APPROVAL_FILTERS.find((item) => item.value === filter)?.label ?? "Semua";
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -73,6 +103,31 @@ export default async function ApprovalHistoryPage() {
           {approvals.length} keputusan
         </Badge>
       </PageHeader>
+
+      <nav
+        aria-label="Filter status approval"
+        className="history-filter-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+      >
+        {APPROVAL_FILTERS.map((item) => (
+          <Link
+            key={item.value}
+            href={
+              item.value === "ALL"
+                ? "/riwayat-approval"
+                : `/riwayat-approval?status=${item.value}`
+            }
+            aria-current={filter === item.value ? "page" : undefined}
+            className={cn(
+              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              filter === item.value
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-primary/20 bg-primary/5 text-primary hover:bg-primary/10",
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
       {approvals.length === 0 ? (
         <Card className="bg-linear-to-b from-primary/[0.04] to-card">
@@ -89,10 +144,12 @@ export default async function ApprovalHistoryPage() {
               <FileClock className="size-6" />
             </div>
             <div className="relative">
-              <p className="text-sm font-medium">Belum ada keputusan</p>
+              <p className="text-sm font-medium">
+                Belum ada keputusan pada filter {activeLabel}
+              </p>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
-                Keputusan persetujuan yang Anda berikan akan tercatat di sini
-                beserta catatan dan waktu keputusannya.
+                Coba filter status lain untuk melihat keputusan persetujuan yang
+                pernah Anda berikan.
               </p>
             </div>
           </CardContent>
@@ -105,10 +162,11 @@ export default async function ApprovalHistoryPage() {
                 <FileClock className="size-4" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <CardTitle className="text-sm">Keputusan terbaru</CardTitle>
+                <CardTitle className="text-sm">
+                  Keputusan {activeLabel}
+                </CardTitle>
                 <CardDescription>
-                  Menampilkan {approvals.length} keputusan terbaru yang Anda
-                  berikan.
+                  Menampilkan {approvals.length} keputusan terbaru pada filter ini.
                 </CardDescription>
               </div>
               <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">
@@ -120,6 +178,7 @@ export default async function ApprovalHistoryPage() {
           {approvals.map((approval) => {
             const request = approval.request;
             const isApproved = approval.status === "APPROVED";
+            const isCancelled = approval.status === "CANCELLED";
 
             return (
               <Link
@@ -132,7 +191,9 @@ export default async function ApprovalHistoryPage() {
                     "pointer-events-none absolute inset-y-0 left-0 w-1 to-transparent opacity-70 transition-opacity group-hover:opacity-100",
                     isApproved
                       ? "bg-linear-to-b from-primary/40"
-                      : "bg-linear-to-b from-destructive/40",
+                      : isCancelled
+                        ? "bg-linear-to-b from-orange-500/40"
+                        : "bg-linear-to-b from-destructive/40",
                   )}
                   aria-hidden="true"
                 />
@@ -143,7 +204,9 @@ export default async function ApprovalHistoryPage() {
                         "flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
                         isApproved
                           ? "bg-primary/10 text-primary ring-primary/10"
-                          : "bg-destructive/10 text-destructive ring-destructive/10",
+                          : isCancelled
+                            ? "bg-orange-500/10 text-orange-600 ring-orange-500/10"
+                            : "bg-destructive/10 text-destructive ring-destructive/10",
                       )}
                     >
                       {isApproved ? (
@@ -159,10 +222,16 @@ export default async function ApprovalHistoryPage() {
                           className={
                             isApproved
                               ? "border-primary/30 bg-primary/10 text-primary"
-                              : "border-destructive/30 bg-destructive/10 text-destructive"
+                              : isCancelled
+                                ? "border-orange-500/30 bg-orange-500/10 text-orange-700"
+                                : "border-destructive/30 bg-destructive/10 text-destructive"
                           }
                         >
-                          {isApproved ? "Anda menyetujui" : "Anda menolak"}
+                          {isApproved
+                            ? "Anda menyetujui"
+                            : isCancelled
+                              ? "Dibatalkan sistem"
+                              : "Anda menolak"}
                         </Badge>
                         <RequestStatusBadge status={request.status} />
                         {approval.actedAt ? (

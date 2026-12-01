@@ -59,9 +59,9 @@ export default async function LoginPage({
 
   return (
     <div
-      className={`${loginFont.className} grid min-h-screen bg-background antialiased lg:h-screen lg:grid-cols-[1.05fr_0.95fr] lg:overflow-hidden`}
+      className={`${loginFont.className} grid min-h-screen bg-background antialiased lg:h-screen lg:grid-cols-2 lg:overflow-hidden`}
     >
-      <aside className="relative hidden overflow-hidden bg-linear-to-br from-[#0b2f8f] via-[#1d4ed8] to-[#4338ca] p-7 text-blue-50 lg:flex lg:flex-col lg:justify-between xl:px-12 xl:py-8">
+      <aside className="login-hero relative hidden overflow-hidden p-7 text-blue-50 lg:flex lg:flex-col lg:justify-between xl:px-12 xl:py-8">
         <div className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-sky-300/30 blur-[100px]" />
         <div className="pointer-events-none absolute -right-32 -bottom-32 size-[30rem] rounded-full bg-indigo-300/25 blur-[110px]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,0.16),transparent_45%)]" />
@@ -135,13 +135,13 @@ export default async function LoginPage({
         </p>
       </aside>
 
-      <main className="relative flex items-center justify-center overflow-hidden bg-linear-to-br from-slate-100 via-blue-50/70 to-indigo-100/50 px-5 py-8 sm:px-8 lg:py-4">
-        <div className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(rgba(59,130,246,0.22)_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div className="pointer-events-none absolute -top-28 -right-24 size-80 rounded-full bg-blue-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 size-80 rounded-full bg-indigo-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/4 left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-linear-to-br from-white/85 via-sky-100/35 to-transparent blur-3xl" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-white/70 via-white/20 to-transparent" />
-        <div className="relative w-full max-w-md">
+      <main className="login-panel relative flex items-center justify-center overflow-hidden px-5 py-8 sm:px-8 lg:py-4">
+        <div className="pointer-events-none absolute inset-0 opacity-80 [background-image:radial-gradient(rgba(59,130,246,0.18)_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="pointer-events-none absolute -top-28 -right-24 size-96 rounded-full bg-blue-300/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-24 size-96 rounded-full bg-indigo-300/20 blur-3xl" />
+        <div className="pointer-events-none absolute top-1/4 left-1/2 size-[26rem] -translate-x-1/2 rounded-full bg-linear-to-br from-white/70 via-sky-100/30 to-transparent blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-white/45 via-white/10 to-transparent" />
+        <div className="login-content relative w-full max-w-md">
           <div className="mb-5 flex items-center gap-3 lg:hidden">
             <EdispenLogo className="size-10 shrink-0" />
             <div>
@@ -165,7 +165,7 @@ export default async function LoginPage({
             </p>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-xl shadow-blue-950/10 backdrop-blur-sm sm:p-5">
+          <div className="login-card relative overflow-hidden rounded-2xl border border-blue-200/80 bg-white/95 p-4 shadow-xl shadow-blue-950/10 backdrop-blur-sm sm:p-5">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-blue-500/20 via-sky-200/10 to-transparent" />
             <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-blue-600 via-blue-500 to-cyan-400" />
             <LoginForm next={next} showDemo={showDemo} />

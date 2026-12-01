@@ -21,3 +21,25 @@ export async function markAllNotificationsReadAction(): Promise<void> {
   revalidatePath("/notifikasi");
   revalidatePath("/", "layout");
 }
+
+export async function deleteNotificationAction(
+  formData: FormData,
+): Promise<void> {
+  const user = await requireAppUser();
+  const rawId = formData.get("notificationId");
+  const notificationId = typeof rawId === "string" ? rawId.trim() : "";
+
+  if (!notificationId) {
+    return;
+  }
+
+  await prisma.notification.deleteMany({
+    where: {
+      id: notificationId,
+      userId: user.id,
+    },
+  });
+
+  revalidatePath("/notifikasi");
+  revalidatePath("/", "layout");
+}

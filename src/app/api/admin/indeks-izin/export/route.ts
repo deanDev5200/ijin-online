@@ -259,7 +259,9 @@ export async function GET(request: Request) {
     "Status",
     filters.status === "ALL"
       ? "Semua status"
-      : REQUEST_STATUS_LABELS[filters.status],
+      : filters.status === "PENDING"
+        ? "Menunggu"
+        : REQUEST_STATUS_LABELS[filters.status],
   ]);
   summary.addRow(["Jenis izin", selectedType?.name ?? "Semua jenis izin"]);
   summary.addRow(["Tanggal dari", filters.from || "-"]);

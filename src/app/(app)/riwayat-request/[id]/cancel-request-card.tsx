@@ -58,8 +58,8 @@ export function CancelRequestCard({ requestId }: { requestId: string }) {
           <CardTitle className="text-base">Batalkan pengajuan</CardTitle>
           <CardDescription>
             Gunakan tindakan ini jika kegiatan batal atau pengajuan tidak lagi
-            diperlukan. Pengajuan hanya dapat dibatalkan selama belum selesai
-            diproses.
+            diperlukan. Membatalkan akan menghapus dispensasi ini dari riwayat
+            secara permanen.
           </CardDescription>
         </div>
       </CardHeader>

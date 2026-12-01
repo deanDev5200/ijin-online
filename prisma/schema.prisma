@@ -28,6 +28,7 @@ enum RequestStatus {
   APPROVED
   REJECTED
   CANCELLED
+  EXPIRED
 }
 
 enum ApprovalStatus {
@@ -130,6 +131,7 @@ model PermissionRequest {
   depositItems    String?
   status          RequestStatus @default(PENDING_MENTOR)
   rejectionReason String?
+  expiredAt       DateTime?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -142,6 +144,7 @@ model PermissionRequest {
 
   @@index([typeId, status, createdAt])
   @@index([status, createdAt])
+  @@index([status, endDate])
   @@index([mentorId, status])
   @@index([requesterId, createdAt])
   @@index([startDate, endDate])

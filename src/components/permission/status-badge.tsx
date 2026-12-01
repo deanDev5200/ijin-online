@@ -21,6 +21,8 @@ const requestStatusClasses: Record<RequestStatus, string> = {
   APPROVED: "border-primary/30 bg-primary/10 text-primary",
   REJECTED: "border-destructive/30 bg-destructive/10 text-destructive",
   CANCELLED: "border-border bg-muted text-muted-foreground",
+  EXPIRED:
+    "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300",
 };
 
 const approvalStatusClasses: Record<ApprovalStatus, string> = {

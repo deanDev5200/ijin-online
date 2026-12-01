@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { EdispenLogo } from "@/components/edispen-logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -122,7 +122,7 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
-      <div className="flex h-16 items-center gap-3 border-b px-5">
+      <div className="flex h-16 items-center gap-3 border-b border-primary/10 bg-linear-to-r from-white via-blue-50/60 to-white px-5">
         <EdispenLogo className="size-10 shrink-0" />
         <div className="min-w-0">
           <p className="truncate text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
@@ -161,6 +161,12 @@ function SidebarContent({
       <div className="border-t p-3">
         <div className="flex items-center gap-3 rounded-xl bg-linear-to-br from-primary/15 to-sidebar-accent/70 p-3 ring-1 ring-primary/15">
           <Avatar>
+            {user.avatarUrl ? (
+              <AvatarImage
+                src={user.avatarUrl}
+                alt={`Foto profil ${user.fullName}`}
+              />
+            ) : null}
             <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
               {getInitials(user.fullName)}
             </AvatarFallback>
@@ -206,7 +212,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:gap-3 sm:px-6">
+        <header className="app-shell-header sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-primary/10 bg-linear-to-r from-white via-blue-50/60 to-white px-3 backdrop-blur sm:gap-3 sm:px-6">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
@@ -265,6 +271,12 @@ export function AppShell({
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-10 gap-2 px-2">
                 <Avatar size="sm">
+                  {user.avatarUrl ? (
+                    <AvatarImage
+                      src={user.avatarUrl}
+                      alt={`Foto profil ${user.fullName}`}
+                    />
+                  ) : null}
                   <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                     {initials}
                   </AvatarFallback>
@@ -315,8 +327,8 @@ export function AppShell({
           </DropdownMenu>
         </header>
 
-        <main className="app-page-enter p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        <main className="app-shell-main app-page-enter relative p-4 sm:p-6 lg:p-8">
+          <div className="relative z-10 mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

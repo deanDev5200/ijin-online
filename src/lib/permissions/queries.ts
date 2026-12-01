@@ -39,6 +39,7 @@ export const permissionRequestDetailSelect = {
       id: true,
       fullName: true,
       username: true,
+      avatarUrl: true,
     },
   },
   mentor: {
@@ -46,6 +47,7 @@ export const permissionRequestDetailSelect = {
       id: true,
       fullName: true,
       username: true,
+      avatarUrl: true,
       staffProfile: {
         select: {
           nip: true,
@@ -61,6 +63,7 @@ export const permissionRequestDetailSelect = {
           id: true,
           fullName: true,
           username: true,
+          avatarUrl: true,
           studentProfile: {
             select: {
               nis: true,
@@ -89,6 +92,7 @@ export const permissionRequestDetailSelect = {
         select: {
           id: true,
           fullName: true,
+          avatarUrl: true,
         },
       },
     },

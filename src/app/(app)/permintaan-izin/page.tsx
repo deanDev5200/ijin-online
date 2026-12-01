@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { PENDING_STATUSES } from "@/lib/permissions/status";
 import { permissionRequestListSelect } from "@/lib/permissions/queries";
 
@@ -42,6 +43,8 @@ function getDescription(role: string): string {
 
 export default async function PermissionRequestsPage() {
   const user = await requireStaff();
+
+  await syncExpiredPermissionRequests();
 
   const where = {
     status: { in: [...PENDING_STATUSES] },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Prisma } from "@/generated/prisma/client";
 import Link from "next/link";
 import { FilePlus2, History } from "lucide-react";
 
@@ -15,14 +16,78 @@ import {
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { permissionRequestListSelect } from "@/lib/permissions/queries";
+import { PENDING_STATUSES } from "@/lib/permissions/status";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Riwayat Izin",
 };
 
-export default async function RequestHistoryPage() {
+type StatusFilter =
+  | "ALL"
+  | "AKTIF"
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELLED"
+  | "EXPIRED";
+
+const STATUS_FILTERS: Array<{ value: StatusFilter; label: string }> = [
+  { value: "AKTIF", label: "Aktif" },
+  { value: "ALL", label: "Semua" },
+  { value: "PENDING", label: "Menunggu" },
+  { value: "APPROVED", label: "Disetujui" },
+  { value: "REJECTED", label: "Ditolak" },
+  { value: "CANCELLED", label: "Dibatalkan" },
+  { value: "EXPIRED", label: "Kedaluwarsa" },
+];
+
+function parseStatusFilter(value: string | string[] | undefined): StatusFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return STATUS_FILTERS.some((filter) => filter.value === raw)
+    ? (raw as StatusFilter)
+    : "AKTIF";
+}
+
+function filterHref(value: StatusFilter): string {
+  return value === "AKTIF"
+    ? "/riwayat-request"
+    : `/riwayat-request?status=${value}`;
+}
+
+function getStatusWhere(filter: StatusFilter): Prisma.PermissionRequestWhereInput {
+  switch (filter) {
+    case "ALL":
+      return {};
+    case "PENDING":
+      return { status: { in: [...PENDING_STATUSES] } };
+    case "AKTIF":
+      return { status: { not: "EXPIRED" } };
+    case "EXPIRED":
+    case "APPROVED":
+    case "REJECTED":
+    case "CANCELLED":
+      return { status: filter };
+  }
+}
+
+export default async function RequestHistoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    status?: string | string[];
+    deleted?: string;
+    cancelled?: string;
+  }>;
+}) {
   const user = await requireRole("SISWA");
+  const params = await searchParams;
+  const filter = parseStatusFilter(params.status);
+
+  await syncExpiredPermissionRequests();
 
   const requests = await prisma.permissionRequest.findMany({
     where: {
@@ -31,6 +96,7 @@ export default async function RequestHistoryPage() {
           studentId: user.id,
         },
       },
+      ...getStatusWhere(filter),
     },
     orderBy: {
       createdAt: "desc",
@@ -38,6 +104,9 @@ export default async function RequestHistoryPage() {
     take: 50,
     select: permissionRequestListSelect,
   });
+
+  const activeLabel =
+    STATUS_FILTERS.find((item) => item.value === filter)?.label ?? "Aktif";
 
   return (
     <div className="space-y-6">
@@ -52,6 +121,47 @@ export default async function RequestHistoryPage() {
           </Link>
         </Button>
       </PageHeader>
+
+      {params.deleted === "1" ? (
+        <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary shadow-xs">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/10">
+            <History className="size-4" />
+          </div>
+          <p className="font-medium">Riwayat izin berhasil dihapus.</p>
+        </div>
+      ) : null}
+
+      {params.cancelled === "1" ? (
+        <div className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive shadow-xs">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 ring-1 ring-destructive/10">
+            <History className="size-4" />
+          </div>
+          <p className="font-medium">
+            Pengajuan dibatalkan dan dihapus dari riwayat.
+          </p>
+        </div>
+      ) : null}
+
+      <nav
+        aria-label="Filter status pengajuan"
+        className="history-filter-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+      >
+        {STATUS_FILTERS.map((item) => (
+          <Link
+            key={item.value}
+            href={filterHref(item.value)}
+            aria-current={filter === item.value ? "page" : undefined}
+            className={cn(
+              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              filter === item.value
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-primary/20 bg-primary/5 text-primary hover:bg-primary/10",
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
       {requests.length === 0 ? (
         <Card className="bg-linear-to-b from-primary/[0.04] to-card">
@@ -68,10 +178,11 @@ export default async function RequestHistoryPage() {
               <History className="size-6" />
             </div>
             <div className="relative">
-              <p className="text-sm font-medium">Belum ada pengajuan izin</p>
+              <p className="text-sm font-medium">
+                Belum ada pengajuan pada filter {activeLabel}
+              </p>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Pengajuan yang Anda buat atau ikuti akan muncul di sini beserta
-                status persetujuannya.
+                Coba filter status lain atau buat pengajuan izin baru.
               </p>
             </div>
             <Button asChild variant="outline" size="sm">
@@ -90,10 +201,9 @@ export default async function RequestHistoryPage() {
                 <History className="size-4" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <CardTitle className="text-sm">Pengajuan terbaru</CardTitle>
+                <CardTitle className="text-sm">Pengajuan {activeLabel}</CardTitle>
                 <CardDescription>
-                  Menampilkan {requests.length} pengajuan terbaru yang melibatkan
-                  Anda.
+                  Menampilkan {requests.length} pengajuan terbaru pada filter ini.
                 </CardDescription>
               </div>
               <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">

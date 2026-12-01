@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Bell, BellOff, CheckCheck } from "lucide-react";
+import { ArrowRight, Bell, BellOff, CheckCheck, Trash2 } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -15,9 +15,13 @@ import {
 import { requireAppUser } from "@/lib/auth/guards";
 import { isStaffRole, type AppRole } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
+import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { cn } from "@/lib/utils";
 
-import { markAllNotificationsReadAction } from "./actions";
+import {
+  deleteNotificationAction,
+  markAllNotificationsReadAction,
+} from "./actions";
 
 export const metadata: Metadata = {
   title: "Notifikasi",
@@ -50,6 +54,8 @@ function getNotificationHref(
 
 export default async function NotificationsPage() {
   const user = await requireAppUser();
+
+  await syncExpiredPermissionRequests();
 
   const notifications = await prisma.notification.findMany({
     where: { userId: user.id },
@@ -190,6 +196,24 @@ export default async function NotificationsPage() {
                             <ArrowRight className="size-3" />
                           </Link>
                         ) : null}
+                        <form
+                          action={deleteNotificationAction}
+                          className="ml-auto"
+                        >
+                          <input
+                            type="hidden"
+                            name="notificationId"
+                            value={notification.id}
+                          />
+                          <button
+                            type="submit"
+                            aria-label="Hapus notifikasi ini"
+                            title="Hapus notifikasi"
+                            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </form>
                       </div>
                     </div>
                   </li>

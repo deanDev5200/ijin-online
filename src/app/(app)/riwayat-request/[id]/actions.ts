@@ -6,14 +6,29 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import type { ActionState } from "@/lib/form-state";
-import { PermissionWorkflowError } from "@/lib/permissions/errors";
-import { parseApprovalRoles } from "@/lib/permissions/config";
-import {
-  createRequestNotifications,
-  getActiveUserIdsByRole,
-} from "@/lib/permissions/notifications";
-import { isPendingStatus } from "@/lib/permissions/status";
 import { cancelPermissionSchema } from "@/lib/validations/permission";
+
+async function deleteOwnRequest(
+  requestId: string,
+  userId: string,
+): Promise<boolean> {
+  const deleted = await prisma.permissionRequest.deleteMany({
+    where: {
+      id: requestId,
+      requesterId: userId,
+    },
+  });
+
+  return deleted.count > 0;
+}
+
+function revalidateRequestPaths(requestId: string): void {
+  revalidatePath("/riwayat-request");
+  revalidatePath(`/riwayat-request/${requestId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/notifikasi");
+  revalidatePath("/", "layout");
+}
 
 export async function cancelPermissionRequestAction(
   _previousState: ActionState,
@@ -36,106 +51,15 @@ export async function cancelPermissionRequestAction(
   const requestId = parsed.data.requestId;
 
   try {
-    await prisma.$transaction(async (tx) => {
-      const request = await tx.permissionRequest.findUnique({
-        where: { id: requestId },
-        select: {
-          id: true,
-          requesterId: true,
-          purpose: true,
-          status: true,
-          type: {
-            select: {
-              approvalRoles: true,
-            },
-          },
-          students: {
-            select: {
-              studentId: true,
-            },
-          },
-          approvals: {
-            orderBy: { step: "asc" },
-            select: {
-              id: true,
-              step: true,
-              role: true,
-              status: true,
-              approverId: true,
-              label: true,
-            },
-          },
-        },
-      });
+    const deleted = await deleteOwnRequest(requestId, user.id);
 
-      if (!request || request.requesterId !== user.id) {
-        throw new PermissionWorkflowError("Pengajuan tidak ditemukan.");
-      }
-
-      if (!isPendingStatus(request.status)) {
-        throw new PermissionWorkflowError(
-          "Pengajuan ini sudah diproses dan tidak dapat dibatalkan.",
-        );
-      }
-
-      const claimed = await tx.permissionRequest.updateMany({
-        where: {
-          id: request.id,
-          requesterId: user.id,
-          status: request.status,
-        },
-        data: {
-          status: "CANCELLED",
-        },
-      });
-
-      if (claimed.count === 0) {
-        throw new PermissionWorkflowError(
-          "Pengajuan ini baru saja diproses. Muat ulang halaman.",
-        );
-      }
-
-      await tx.approval.updateMany({
-        where: {
-          requestId: request.id,
-          status: "PENDING",
-        },
-        data: {
-          status: "CANCELLED",
-        },
-      });
-
-      const approverRoleLists = await Promise.all(
-        parseApprovalRoles(request.type.approvalRoles).map((role) =>
-          getActiveUserIdsByRole(tx, role),
-        ),
-      );
-      const approverUserIds = [...new Set(approverRoleLists.flat())];
-
-      const message = `${user.fullName} membatalkan pengajuan "${request.purpose}".`;
-
-      await createRequestNotifications(tx, [
-        ...new Set([
-          ...approverUserIds,
-          ...request.students
-            .filter((student) => student.studentId !== user.id)
-            .map((student) => student.studentId),
-        ].filter((userId): userId is string => Boolean(userId))),
-      ].map((userId) => ({
-        userId,
-        title: "Pengajuan izin dibatalkan",
-        message,
-        requestId: request.id,
-      })));
-    });
-  } catch (error) {
-    if (error instanceof PermissionWorkflowError) {
+    if (!deleted) {
       return {
         status: "error",
-        message: error.message,
+        message: "Pengajuan tidak ditemukan atau sudah tidak tersedia.",
       };
     }
-
+  } catch (error) {
     console.error(error);
 
     return {
@@ -144,11 +68,50 @@ export async function cancelPermissionRequestAction(
     };
   }
 
-  revalidatePath("/riwayat-request");
-  revalidatePath(`/riwayat-request/${requestId}`);
-  revalidatePath("/dashboard");
-  revalidatePath("/notifikasi");
-  revalidatePath("/", "layout");
+  revalidateRequestPaths(requestId);
 
-  redirect(`/riwayat-request/${requestId}?updated=1`);
+  redirect("/riwayat-request?cancelled=1");
+}
+
+export async function deletePermissionRequestAction(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const user = await requireRole("SISWA");
+  const rawRequestId = formData.get("requestId");
+
+  const parsed = cancelPermissionSchema.safeParse({
+    requestId: typeof rawRequestId === "string" ? rawRequestId : "",
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Pengajuan tidak valid.",
+    };
+  }
+
+  const requestId = parsed.data.requestId;
+
+  try {
+    const deleted = await deleteOwnRequest(requestId, user.id);
+
+    if (!deleted) {
+      return {
+        status: "error",
+        message: "Pengajuan tidak ditemukan atau sudah tidak tersedia.",
+      };
+    }
+  } catch (error) {
+    console.error(error);
+
+    return {
+      status: "error",
+      message: "Terjadi kesalahan saat menghapus riwayat izin.",
+    };
+  }
+
+  revalidateRequestPaths(requestId);
+
+  redirect("/riwayat-request?deleted=1");
 }

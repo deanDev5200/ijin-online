@@ -101,13 +101,18 @@ export default async function ProfilePage() {
             <div className="min-w-0 flex-1 space-y-1">
               <CardTitle className="text-base">Informasi pribadi</CardTitle>
               <CardDescription>
-                Nama lengkap dapat Anda ubah sendiri. Data lain dikelola oleh
-                administrator asrama.
+                {isStudent
+                  ? "Nama lengkap dan data akademik dikelola oleh administrator asrama."
+                  : "Nama lengkap dapat Anda ubah sendiri. Data lain dikelola oleh administrator asrama."}
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
-            <ProfileNameForm fullName={user.fullName} />
+            {isStudent ? (
+              <InfoItem label="Nama lengkap" value={user.fullName} />
+            ) : (
+              <ProfileNameForm fullName={user.fullName} />
+            )}
             <Separator />
             <dl className="grid gap-4 sm:grid-cols-2">
               <InfoItem label="Username" value={user.username} />

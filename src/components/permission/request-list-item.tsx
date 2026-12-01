@@ -43,7 +43,7 @@ export function RequestListItem({
     <Link
       href={href}
       className={cn(
-        "group relative block overflow-hidden rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-primary/30 hover:bg-accent/30 hover:shadow-sm sm:p-5",
+        "request-list-item group relative block overflow-hidden rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-primary/30 hover:bg-accent/30 hover:shadow-sm sm:p-5",
         className,
       )}
     >

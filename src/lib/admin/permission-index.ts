@@ -2,18 +2,26 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import type { RequestStatus } from "@/generated/prisma/enums";
+import { PENDING_STATUSES } from "@/lib/permissions/status";
 import { dateOnlySchema } from "@/lib/validations/permission";
 
 export const PERMISSION_INDEX_STATUSES = [
   "PENDING_MENTOR",
   "PENDING_DORM_STAFF",
   "PENDING_DORM_HEAD",
+  "PENDING_WAKASEK",
   "APPROVED",
   "REJECTED",
   "CANCELLED",
+  "EXPIRED",
 ] as const satisfies readonly RequestStatus[];
 
-export type PermissionIndexStatus = "ALL" | RequestStatus;
+const VALID_INDEX_STATUSES: readonly string[] = [
+  ...PERMISSION_INDEX_STATUSES,
+  "PENDING",
+];
+
+export type PermissionIndexStatus = "ALL" | "PENDING" | RequestStatus;
 
 export type PermissionIndexFilters = {
   q: string;
@@ -38,10 +46,8 @@ export function parsePermissionIndexFilters(
 
   return {
     q: getString(params.q).trim().slice(0, 100),
-    status: (PERMISSION_INDEX_STATUSES as readonly string[]).includes(
-      statusValue,
-    )
-      ? (statusValue as RequestStatus)
+    status: VALID_INDEX_STATUSES.includes(statusValue)
+      ? (statusValue as PermissionIndexStatus)
       : "ALL",
     typeId: getString(params.typeId) || "ALL",
     from: getValidDate(getString(params.from)),
@@ -54,7 +60,9 @@ export function buildPermissionIndexWhere(
 ): Prisma.PermissionRequestWhereInput {
   const where: Prisma.PermissionRequestWhereInput = {};
 
-  if (filters.status !== "ALL") {
+  if (filters.status === "PENDING") {
+    where.status = { in: [...PENDING_STATUSES] };
+  } else if (filters.status !== "ALL") {
     where.status = filters.status;
   }
 

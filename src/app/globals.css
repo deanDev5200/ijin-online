@@ -49,7 +49,7 @@
 }
 
 :root {
-  --background: oklch(0.985 0 0);
+  --background: oklch(0.995 0.0015 250);
   --foreground: oklch(0.22 0.035 255);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.035 255);
@@ -64,8 +64,8 @@
   --accent: oklch(0.915 0.05 250);
   --accent-foreground: oklch(0.3 0.1 255);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.875 0.035 250);
-  --input: oklch(0.875 0.035 250);
+  --border: oklch(0.88 0.038 250);
+  --input: oklch(0.88 0.038 250);
   --ring: oklch(0.62 0.2 260);
   --chart-1: oklch(0.546 0.245 262.881);
   --chart-2: oklch(0.68 0.16 230);
@@ -162,6 +162,297 @@
 @layer utilities {
   .app-page-enter {
     animation: soft-page-enter 320ms ease-out both;
+  }
+
+  /* Top and bottom blue hairlines give the desktop chrome a gentle upgrade. */
+  .app-shell-header::before,
+  .app-shell-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+
+  .app-shell-header::before {
+    top: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(59 130 246 / 0.6) 18%,
+      rgb(147 197 253 / 0.8) 50%,
+      rgb(59 130 246 / 0.45) 82%,
+      transparent
+    );
+  }
+
+  .app-shell-header::after {
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgb(59 130 246 / 0.3),
+      rgb(147 197 253 / 0.12) 55%,
+      rgb(59 130 246 / 0.22)
+    );
+  }
+
+  .app-shell-main {
+    position: relative;
+  }
+
+  .app-shell-main::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 100% 0%, rgb(219 234 254 / 0.35), transparent 22rem),
+      radial-gradient(circle at 0% 100%, rgb(191 219 254 / 0.22), transparent 26rem);
+  }
+
+  .app-shell-main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.45;
+    background-image: radial-gradient(rgb(59 130 246 / 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 46%);
+    mask-image: linear-gradient(160deg, #000 0%, transparent 46%);
+  }
+
+  .dashboard-stat-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dashboard-stat-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgb(37 99 235 / 0.15),
+      rgb(59 130 246 / 0.7) 50%,
+      rgb(37 99 235 / 0.15)
+    );
+  }
+
+  .clock-pill {
+    position: relative;
+  }
+
+  .clock-pill::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    border: 1px solid rgb(59 130 246 / 0.14);
+    border-radius: 9999px;
+  }
+
+  .history-filter-scroll {
+    scrollbar-width: none;
+  }
+
+  .history-filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page-header-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Login / auth canvas: white base with soft blue silhouettes entering the edges. */
+  .login-panel {
+    background-color: #fff;
+    background-image:
+      radial-gradient(ellipse 70% 48% at 108% 8%, rgb(147 197 253 / 0.38), transparent 70%),
+      radial-gradient(ellipse 58% 45% at -8% 94%, rgb(96 165 250 / 0.16), transparent 72%),
+      linear-gradient(180deg, #f8fbff 0%, #fff 28%, #fff 76%, #f8fbff 100%);
+  }
+
+  .login-panel::before,
+  .login-panel::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .login-panel::before {
+    inset: 0;
+    background:
+      radial-gradient(circle at 88% 16%, rgb(191 219 254 / 0.5) 0 7%, transparent 25%),
+      radial-gradient(circle at 102% 72%, rgb(147 197 253 / 0.4) 0 11%, transparent 32%);
+  }
+
+  .login-panel::after {
+    right: -18%;
+    bottom: -22%;
+    width: 78%;
+    height: 88%;
+    border-top: 1px solid rgb(59 130 246 / 0.14);
+    border-left: 1px solid rgb(59 130 246 / 0.1);
+    border-radius: 50% 0 0 0 / 42% 0 0 0;
+    background: linear-gradient(
+      135deg,
+      rgb(219 234 254 / 0) 8%,
+      rgb(191 219 254 / 0.3) 55%,
+      rgb(96 165 250 / 0.22) 100%
+    );
+    transform: rotate(-10deg);
+  }
+
+  .login-hero {
+    background:
+      radial-gradient(circle at 8% 12%, rgb(191 219 254 / 0.26), transparent 35%),
+      linear-gradient(145deg, #0b2f8f 0%, #1d4ed8 58%, #3b82f6 100%);
+  }
+
+  .login-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-card {
+    background-color: rgb(255 255 255 / 0.96);
+    border-color: rgb(147 197 253 / 0.75);
+    box-shadow:
+      0 0 0 1px rgb(59 130 246 / 0.08),
+      0 24px 60px -34px rgb(37 99 235 / 0.6);
+  }
+
+  /* Mobile-first accents: more blue on every page without changing layout. */
+  @media (max-width: 1023px) {
+    body {
+      background-color: #fff;
+      background-image:
+        radial-gradient(circle at 100% 0%, rgb(219 234 254 / 0.55), transparent 20rem),
+        radial-gradient(circle at 0% 100%, rgb(191 219 254 / 0.3), transparent 24rem);
+    }
+
+    .app-shell-header {
+      border-bottom-color: rgb(96 165 250 / 0.28);
+      background: linear-gradient(90deg, #fff, #eff6ff 48%, #fff);
+    }
+
+    .app-shell-main::before {
+      background:
+        radial-gradient(circle at 100% 0%, rgb(147 197 253 / 0.4), transparent 18rem),
+        radial-gradient(circle at 0% 100%, rgb(191 219 254 / 0.3), transparent 20rem),
+        radial-gradient(circle at 92% 12%, rgb(59 130 246 / 0.18), transparent 10rem);
+    }
+
+    .app-shell-main::after {
+      opacity: 1;
+      background-size: 18px 18px;
+      background-image: radial-gradient(rgb(59 130 246 / 0.2) 1px, transparent 1px);
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 58%);
+      mask-image: linear-gradient(180deg, #000 0%, transparent 58%);
+    }
+
+    .dashboard-stat-card::before {
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        rgb(37 99 235 / 0.25),
+        rgb(96 165 250 / 0.9) 50%,
+        rgb(37 99 235 / 0.25)
+      );
+    }
+
+    .clock-pill {
+      border-color: rgb(96 165 250 / 0.45);
+      background-color: rgb(239 246 255 / 0.85);
+      box-shadow:
+        0 0 0 1px rgb(59 130 246 / 0.08),
+        0 12px 28px -20px rgb(37 99 235 / 0.9);
+    }
+
+    [data-slot="card"] {
+      background-image: linear-gradient(
+        155deg,
+        rgb(239 246 255 / 0.72),
+        rgb(255 255 255 / 0) 58%
+      );
+      box-shadow:
+        0 0 0 1px rgb(59 130 246 / 0.16),
+        0 18px 40px -30px rgb(37 99 235 / 0.75);
+    }
+
+    [data-slot="input"],
+    textarea,
+    select:not([data-slot]) {
+      border-color: rgb(147 197 253 / 0.85);
+      background-color: rgb(255 255 255 / 0.9);
+    }
+
+    [data-slot="badge"][data-variant="outline"] {
+      border-color: rgb(147 197 253 / 0.75);
+      background-color: rgb(239 246 255 / 0.55);
+    }
+
+    .page-header-card {
+      border-color: rgb(96 165 250 / 0.35);
+      background-image: linear-gradient(
+        140deg,
+        rgb(219 234 254 / 0.82),
+        rgb(239 246 255 / 0.55) 45%,
+        #fff 100%
+      );
+      box-shadow:
+        0 0 0 1px rgb(59 130 246 / 0.08),
+        0 22px 44px -34px rgb(37 99 235 / 0.85);
+    }
+
+    .request-list-item {
+      border-color: rgb(147 197 253 / 0.7);
+      background-image: linear-gradient(
+        90deg,
+        rgb(239 246 255 / 0.7),
+        rgb(255 255 255 / 0) 45%
+      );
+    }
+
+    .request-list-item > span:first-child {
+      width: 4px;
+      background: linear-gradient(
+        to bottom,
+        rgb(37 99 235 / 0.75),
+        rgb(96 165 250 / 0.05)
+      );
+      opacity: 1;
+    }
+
+    .login-panel {
+      background-image:
+        radial-gradient(ellipse 90% 42% at 100% 0%, rgb(147 197 253 / 0.5), transparent 68%),
+        radial-gradient(ellipse 70% 40% at -10% 100%, rgb(96 165 250 / 0.24), transparent 72%),
+        linear-gradient(180deg, #eff6ff 0%, #fff 32%, #fff 78%, #f5f9ff 100%);
+    }
+
+    .login-panel::after {
+      right: -42%;
+      bottom: -16%;
+      width: 116%;
+      height: 62%;
+      opacity: 0.9;
+    }
+
+    .login-card {
+      background-color: rgb(255 255 255 / 0.97);
+      border-color: rgb(147 197 253 / 0.8);
+      box-shadow:
+        0 0 0 1px rgb(59 130 246 / 0.1),
+        0 24px 60px -32px rgb(37 99 235 / 0.7);
+    }
   }
 }
 

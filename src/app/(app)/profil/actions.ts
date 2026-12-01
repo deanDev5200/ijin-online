@@ -21,6 +21,13 @@ export async function updateFullNameAction(
 ): Promise<ActionState> {
   const user = await requireAppUser();
 
+  if (user.role === "SISWA") {
+    return {
+      status: "error",
+      message: "Nama lengkap siswa hanya dapat diubah oleh administrator.",
+    };
+  }
+
   const parsed = updateNameSchema.safeParse({
     fullName: formData.get("fullName") ?? "",
   });

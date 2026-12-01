@@ -29,6 +29,7 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   APPROVED: "Disetujui",
   REJECTED: "Ditolak",
   CANCELLED: "Dibatalkan",
+  EXPIRED: "Kedaluwarsa",
 };
 
 export const APPROVAL_STATUS_LABELS = {

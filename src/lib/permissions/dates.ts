@@ -47,13 +47,13 @@ export function toDateInputValue(date: Date): string {
 }
 
 /** Today's date in the school's timezone (WIB), formatted as YYYY-MM-DD. */
-export function getTodayInJakarta(): string {
+export function getTodayInJakarta(now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Jakarta",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(now);
 
   const getPart = (type: "year" | "month" | "day") =>
     parts.find((part) => part.type === type)?.value ?? "01";

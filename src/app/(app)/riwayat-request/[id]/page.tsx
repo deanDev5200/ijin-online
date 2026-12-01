@@ -8,10 +8,12 @@ import { RequestDetail } from "@/components/permission/request-detail";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
 import { approvalLabelForRole } from "@/lib/permissions/config";
+import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { findPermissionRequestDetail } from "@/lib/permissions/queries";
 import { isPendingStatus } from "@/lib/permissions/status";
 
 import { CancelRequestCard } from "./cancel-request-card";
+import { DeleteRequestCard } from "./delete-request-card";
 
 export const metadata: Metadata = {
   title: "Detail Izin",
@@ -27,6 +29,8 @@ export default async function StudentRequestDetailPage({
   const user = await requireRole("SISWA");
   const { id } = await params;
   const query = await searchParams;
+
+  await syncExpiredPermissionRequests();
 
   const request = await findPermissionRequestDetail(id);
 
@@ -44,6 +48,8 @@ export default async function StudentRequestDetailPage({
 
   const canCancel =
     request.requesterId === user.id && isPendingStatus(request.status);
+  const canDelete =
+    request.requesterId === user.id && !isPendingStatus(request.status);
 
   const pendingApproverLabels = request.approvals
     .filter((approval) => approval.status === "PENDING")
@@ -94,6 +100,7 @@ export default async function StudentRequestDetailPage({
 
       <RequestDetail request={request}>
         {canCancel ? <CancelRequestCard requestId={request.id} /> : null}
+        {canDelete ? <DeleteRequestCard requestId={request.id} /> : null}
       </RequestDetail>
     </div>
   );

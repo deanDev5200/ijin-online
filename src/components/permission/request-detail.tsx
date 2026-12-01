@@ -16,7 +16,7 @@ import {
 import { ApprovalTimeline } from "@/components/permission/approval-timeline";
 import { RequestStatusBadge } from "@/components/permission/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -173,13 +173,26 @@ export function RequestDetail({
                 ? request.purpose
                 : request.type.name}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Diajukan oleh{" "}
-              <span className="font-medium text-foreground">
-                {request.requester.fullName}
-              </span>{" "}
-              pada {formatDateTime(request.createdAt)}
-            </p>
+            <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              <Avatar size="sm">
+                {request.requester.avatarUrl ? (
+                  <AvatarImage
+                    src={request.requester.avatarUrl}
+                    alt={`Foto profil ${request.requester.fullName}`}
+                  />
+                ) : null}
+                <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
+                  {getInitials(request.requester.fullName)}
+                </AvatarFallback>
+              </Avatar>
+              <p>
+                Diajukan oleh{" "}
+                <span className="font-medium text-foreground">
+                  {request.requester.fullName}
+                </span>{" "}
+                pada {formatDateTime(request.createdAt)}
+              </p>
+            </div>
           </div>
 
           <Separator />
@@ -272,6 +285,12 @@ export function RequestDetail({
                     className="flex items-center gap-3 rounded-xl border bg-background p-3"
                   >
                     <Avatar>
+                      {student.avatarUrl ? (
+                        <AvatarImage
+                          src={student.avatarUrl}
+                          alt={`Foto profil ${student.fullName}`}
+                        />
+                      ) : null}
                       <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                         {getInitials(student.fullName)}
                       </AvatarFallback>

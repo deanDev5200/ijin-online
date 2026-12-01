@@ -61,6 +61,7 @@ export default async function RequestPermissionPage() {
         requester={{
           id: user.id,
           fullName: user.fullName,
+          avatarUrl: user.avatarUrl,
           nis: user.nis,
           kelas: user.kelas,
           grha: user.grha,

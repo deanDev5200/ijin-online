@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,6 +51,7 @@ import {
 type Requester = {
   id: string;
   fullName: string;
+  avatarUrl: string | null;
   nis: string | null;
   kelas: string | null;
   grha: string | null;
@@ -271,9 +273,17 @@ export function PermissionRequestForm({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-              {getInitials(requester.fullName)}
-            </div>
+            <Avatar className="size-10">
+              {requester.avatarUrl ? (
+                <AvatarImage
+                  src={requester.avatarUrl}
+                  alt={`Foto profil ${requester.fullName}`}
+                />
+              ) : null}
+              <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
+                {getInitials(requester.fullName)}
+              </AvatarFallback>
+            </Avatar>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="truncate text-sm font-medium">

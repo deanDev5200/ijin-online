@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { DashboardPermissionTypes } from "@/components/dashboard-permission-types";
+import { LiveClock } from "@/components/live-clock";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -31,24 +32,21 @@ import { requireAppUser } from "@/lib/auth/guards";
 import { ROLE_LABELS, type AppRole } from "@/lib/auth/roles";
 import type { SessionUser } from "@/lib/auth/user-types";
 import { prisma } from "@/lib/db";
+import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { getActivePermissionTypes } from "@/lib/permissions/settings";
+import { PENDING_STATUSES } from "@/lib/permissions/status";
+import { getDatabaseNow } from "@/lib/permissions/time";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-const PENDING_STATUSES = [
-  "PENDING_MENTOR",
-  "PENDING_DORM_STAFF",
-  "PENDING_DORM_HEAD",
-  "PENDING_WAKASEK",
-] as const;
-
 type Stat = {
   label: string;
   value: number;
   hint: string;
+  href: string;
   icon: LucideIcon;
 };
 
@@ -104,30 +102,33 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         label: "Total Pengajuan",
         value: total,
         hint: "Izin yang melibatkan Anda",
+        href: "/riwayat-request?status=ALL",
         icon: FileText,
       },
       {
         label: "Menunggu",
         value: waiting,
         hint: "Sedang dalam proses persetujuan",
+        href: "/riwayat-request?status=PENDING",
         icon: Clock3,
       },
       {
         label: "Disetujui",
         value: approved,
         hint: "Izin yang telah disetujui",
+        href: "/riwayat-request?status=APPROVED",
         icon: CheckCircle2,
       },
     ];
   }
 
   if (user.role === "ADMIN") {
-    const [total, waiting, activeUsers] = await Promise.all([
+    const [total, waiting, approved] = await Promise.all([
       prisma.permissionRequest.count(),
       prisma.permissionRequest.count({
         where: { status: { in: [...PENDING_STATUSES] } },
       }),
-      prisma.user.count({ where: { isActive: true } }),
+      prisma.permissionRequest.count({ where: { status: "APPROVED" } }),
     ]);
 
     return [
@@ -135,19 +136,22 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         label: "Total Izin",
         value: total,
         hint: "Seluruh pengajuan di sistem",
+        href: "/admin/indeks-izin?status=ALL",
         icon: ClipboardList,
       },
       {
         label: "Menunggu",
         value: waiting,
         hint: "Belum selesai diproses",
+        href: "/admin/indeks-izin?status=PENDING",
         icon: Clock3,
       },
       {
-        label: "Akun Aktif",
-        value: activeUsers,
-        hint: "Siswa, pembina, dan staff",
-        icon: UsersRound,
+        label: "Disetujui",
+        value: approved,
+        hint: "Izin yang telah disetujui",
+        href: "/admin/indeks-izin?status=APPROVED",
+        icon: CheckCircle2,
       },
     ];
   }
@@ -162,36 +166,37 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
     },
   };
 
-  const [waiting, approved, rejected] = await Promise.all([
+  const [total, waiting, approved] = await Promise.all([
+    prisma.approval.count({ where: { approverId: user.id } }),
     prisma.permissionRequest.count({
       where: pendingScope,
     }),
     prisma.approval.count({
       where: { approverId: user.id, status: "APPROVED" },
     }),
-    prisma.approval.count({
-      where: { approverId: user.id, status: "REJECTED" },
-    }),
   ]);
 
   return [
     {
-      label: "Menunggu Persetujuan Anda",
+      label: "Total Pengajuan",
+      value: total,
+      hint: "Pengajuan yang pernah Anda tinjau",
+      href: "/riwayat-approval?status=ALL",
+      icon: FileClock,
+    },
+    {
+      label: "Menunggu",
       value: waiting,
       hint: "Perlu ditinjau dan diputuskan",
+      href: "/permintaan-izin",
       icon: Clock3,
     },
     {
       label: "Disetujui",
       value: approved,
       hint: "Keputusan yang Anda berikan",
+      href: "/riwayat-approval?status=APPROVED",
       icon: CheckCircle2,
-    },
-    {
-      label: "Ditolak",
-      value: rejected,
-      hint: "Keputusan yang Anda berikan",
-      icon: FileClock,
     },
   ];
 }
@@ -307,6 +312,8 @@ export default async function DashboardPage({
 }) {
   const user = await requireAppUser();
   const params = await searchParams;
+  await syncExpiredPermissionRequests();
+  const now = await getDatabaseNow();
   const [stats, permissionTypes] = await Promise.all([
     getStats(user),
     getActivePermissionTypes(),
@@ -335,10 +342,13 @@ export default async function DashboardPage({
             {subtitle}
           </p>
         </div>
-        <Badge variant="outline" className="w-fit gap-1.5 py-1">
-          <ShieldCheck className="size-3.5 text-primary" />
-          Akun aktif · {ROLE_LABELS[user.role]}
-        </Badge>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <LiveClock initialNow={now.toISOString()} />
+          <Badge variant="outline" className="w-fit gap-1.5 py-1">
+            <ShieldCheck className="size-3.5 text-primary" />
+            Akun aktif · {ROLE_LABELS[user.role]}
+          </Badge>
+        </div>
       </div>
 
       {params.passwordChanged === "1" ? (
@@ -353,24 +363,30 @@ export default async function DashboardPage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.label}>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {stat.hint}
-                  </p>
+          <Link key={stat.label} href={stat.href} className="group block">
+            <Card className="dashboard-stat-card h-full transition-all group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm text-muted-foreground">{stat.label}</p>
+                    <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                      {stat.value}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {stat.hint}
+                    </p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                      Lihat surat terkait
+                      <ArrowUpRight className="size-3" />
+                    </span>
+                  </div>
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <stat.icon className="size-5" />
+                  </div>
                 </div>
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <stat.icon className="size-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </Link>
         ))}
       </div>
 

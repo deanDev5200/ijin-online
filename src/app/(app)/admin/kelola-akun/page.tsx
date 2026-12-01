@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -108,6 +108,7 @@ export default async function ManageAccountsPage({
       id: true,
       username: true,
       fullName: true,
+      avatarUrl: true,
       role: true,
       isActive: true,
       mustChangePassword: true,
@@ -451,6 +452,12 @@ export default async function ManageAccountsPage({
                 )}
               >
                 <Avatar className="mt-0.5 sm:mt-0">
+                  {account.avatarUrl ? (
+                    <AvatarImage
+                      src={account.avatarUrl}
+                      alt={`Foto profil ${account.fullName}`}
+                    />
+                  ) : null}
                   <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                     {getInitials(account.fullName)}
                   </AvatarFallback>

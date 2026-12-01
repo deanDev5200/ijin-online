@@ -33,11 +33,11 @@ export default async function ChangePasswordPage() {
   const forced = user.mustChangePassword;
 
   return (
-    <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-muted/30 px-5 py-10">
+    <div className="login-panel relative flex min-h-svh items-center justify-center overflow-hidden px-5 py-10">
       <div className="pointer-events-none absolute -top-32 -left-24 size-80 rounded-full bg-blue-500/15 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 -bottom-32 size-96 rounded-full bg-indigo-500/15 blur-3xl" />
 
-      <div className="relative w-full max-w-lg">
+      <div className="login-content relative w-full max-w-lg">
         <div className="mb-6 flex items-center justify-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <GraduationCap className="size-5" />
@@ -50,7 +50,7 @@ export default async function ChangePasswordPage() {
           </div>
         </div>
 
-        <Card className="shadow-sm">
+        <Card className="login-card shadow-sm">
           <CardHeader className="space-y-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               {forced ? (
