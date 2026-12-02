@@ -64,8 +64,7 @@ export function createPermissionSchema(config: PermissionTypeConfig) {
       depositItems: z.array(depositItemSchema).max(10, "Maksimal 10 barang."),
       studentIds: z
         .array(z.string().min(1))
-        .min(1, "Pilih minimal satu siswa.")
-        .max(100, "Maksimal 100 siswa dalam satu pengajuan."),
+        .min(1, "Pilih minimal satu siswa."),
       visitorName: z
         .string()
         .trim()

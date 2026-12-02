@@ -166,19 +166,6 @@ export async function createPermissionRequestAction(
     };
   }
 
-  if (data.studentIds.length > settings.maxStudentsPerRequest) {
-    return {
-      status: "error",
-      message: "Jumlah siswa melebihi batas yang ditetapkan.",
-      fieldErrors: {
-        studentIds: [
-          `Maksimal ${settings.maxStudentsPerRequest} siswa dalam satu pengajuan.`,
-        ],
-      },
-      values,
-    };
-  }
-
   const students = await prisma.user.findMany({
     where: {
       id: { in: data.studentIds },

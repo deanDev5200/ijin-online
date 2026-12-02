@@ -7,7 +7,6 @@ export const permissionSettingSelect = {
   id: true,
   minLeadDays: true,
   maxRangeDays: true,
-  maxStudentsPerRequest: true,
   approvalDeadlineDays: true,
   defaultStartTime: true,
   defaultEndTime: true,

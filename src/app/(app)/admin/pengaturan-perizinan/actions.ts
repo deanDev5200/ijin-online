@@ -106,7 +106,6 @@ export async function updatePermissionSettingsAction(
   const parsed = permissionSettingsSchema.safeParse({
     minLeadDays: getFormValue(formData, "minLeadDays"),
     maxRangeDays: getFormValue(formData, "maxRangeDays"),
-    maxStudentsPerRequest: getFormValue(formData, "maxStudentsPerRequest"),
     approvalDeadlineDays: getFormValue(formData, "approvalDeadlineDays"),
     defaultStartTime: getFormValue(formData, "defaultStartTime"),
     defaultEndTime: getFormValue(formData, "defaultEndTime"),

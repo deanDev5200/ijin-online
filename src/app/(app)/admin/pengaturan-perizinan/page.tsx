@@ -83,7 +83,6 @@ export default async function PermissionSettingsPage() {
               settings={{
                 minLeadDays: settings.minLeadDays,
                 maxRangeDays: settings.maxRangeDays,
-                maxStudentsPerRequest: settings.maxStudentsPerRequest,
                 approvalDeadlineDays: settings.approvalDeadlineDays,
                 defaultStartTime: settings.defaultStartTime,
                 defaultEndTime: settings.defaultEndTime,

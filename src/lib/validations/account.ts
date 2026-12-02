@@ -235,11 +235,6 @@ export const permissionSettingsSchema = z
       .int("Durasi harus berupa angka bulat.")
       .min(1, "Durasi minimal 1 hari.")
       .max(90, "Durasi maksimal 90 hari."),
-    maxStudentsPerRequest: z.coerce
-      .number()
-      .int("Jumlah siswa harus berupa angka bulat.")
-      .min(1, "Minimal 1 siswa.")
-      .max(100, "Maksimal 100 siswa."),
     approvalDeadlineDays: z.coerce
       .number()
       .int("Batas waktu harus berupa angka bulat.")

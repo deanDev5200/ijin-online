@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, UsersRound } from "lucide-react";
+import { Search, UsersRound, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 
@@ -17,25 +17,21 @@ export function StudentPicker({
   students,
   requesterId,
   initialSelectedIds = [],
-  maxStudents,
 }: {
   students: SelectableStudent[];
   requesterId: string;
   initialSelectedIds?: string[];
-  maxStudents: number;
 }) {
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
-    initialSelectedIds
-      .filter((id) => id !== requesterId)
-      .slice(0, Math.max(0, maxStudents)),
+    initialSelectedIds.filter((id) => id !== requesterId),
   );
+  const trimmedQuery = query.trim();
+  const term = trimmedQuery.toLowerCase();
 
   const filteredStudents = useMemo(() => {
-    const term = query.trim().toLowerCase();
-
     if (!term) {
-      return students;
+      return [];
     }
 
     return students.filter((student) =>
@@ -43,23 +39,19 @@ export function StudentPicker({
         (value) => value?.toLowerCase().includes(term),
       ),
     );
-  }, [students, query]);
+  }, [students, term]);
+
+  const selectedStudents = selectedIds
+    .map((id) => students.find((student) => student.id === id))
+    .filter((student): student is SelectableStudent => Boolean(student));
 
   function toggleStudent(studentId: string) {
-    setSelectedIds((current) => {
-      if (current.includes(studentId)) {
-        return current.filter((id) => id !== studentId);
-      }
-
-      if (current.length >= maxStudents) {
-        return current;
-      }
-
-      return [...current, studentId];
-    });
+    setSelectedIds((current) =>
+      current.includes(studentId)
+        ? current.filter((id) => id !== studentId)
+        : [...current, studentId],
+    );
   }
-
-  const atLimit = selectedIds.length >= maxStudents;
 
   return (
     <div className="space-y-3">
@@ -75,60 +67,84 @@ export function StudentPicker({
         />
       </div>
 
+      {selectedIds.map((studentId) => (
+        <input
+          key={studentId}
+          type="hidden"
+          name="studentIds"
+          value={studentId}
+        />
+      ))}
+
       {students.length === 0 ? (
         <p className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
           Belum ada siswa lain yang dapat ditambahkan.
         </p>
       ) : (
         <>
-          <div className="max-h-72 divide-y overflow-y-auto rounded-xl border">
-            {filteredStudents.map((student) => {
-              const meta = [student.nis, student.kelas, student.grha]
-                .filter(Boolean)
-                .join(" · ");
+          {trimmedQuery ? (
+            <div className="max-h-72 divide-y overflow-y-auto rounded-xl border">
+              {filteredStudents.length > 0 ? (
+                filteredStudents.map((student) => {
+                  const meta = [student.nis, student.kelas, student.grha]
+                    .filter(Boolean)
+                    .join(" · ");
 
-              return (
-                <label
+                  return (
+                    <label
+                      key={student.id}
+                      className="flex cursor-pointer items-start gap-3 p-3 transition-colors hover:bg-muted/50"
+                    >
+                      <input
+                        type="checkbox"
+                        value={student.id}
+                        checked={selectedIds.includes(student.id)}
+                        onChange={() => toggleStudent(student.id)}
+                        className="mt-0.5 size-4 shrink-0 accent-primary"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">
+                          {student.fullName}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {meta || "Data akademik belum lengkap"}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })
+              ) : (
+                <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                  Tidak ada siswa yang cocok dengan pencarian.
+                </p>
+              )}
+            </div>
+          ) : selectedStudents.length > 0 ? (
+            <div className="flex flex-wrap gap-2 rounded-xl border border-dashed p-3">
+              {selectedStudents.map((student) => (
+                <button
                   key={student.id}
-                  className="flex cursor-pointer items-start gap-3 p-3 transition-colors hover:bg-muted/50"
+                  type="button"
+                  onClick={() => toggleStudent(student.id)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
                 >
-                  <input
-                    type="checkbox"
-                    name="studentIds"
-                    value={student.id}
-                    checked={selectedIds.includes(student.id)}
-                    onChange={() => toggleStudent(student.id)}
-                    disabled={atLimit && !selectedIds.includes(student.id)}
-                    className="mt-0.5 size-4 shrink-0 accent-primary"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">
-                      {student.fullName}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {meta || "Data akademik belum lengkap"}
-                    </span>
-                  </span>
-                </label>
-              );
-            })}
+                  {student.fullName}
+                  <X className="size-3" />
+                  <span className="sr-only">Hapus pilihan {student.fullName}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
+              Cari nama, NIS, kelas, atau grha untuk menambahkan siswa.
+            </div>
+          )}
 
-            {filteredStudents.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                Tidak ada siswa yang cocok dengan pencarian.
-              </p>
-            ) : null}
-          </div>
-
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <UsersRound className="size-3.5" />
-            {selectedIds.length} dari {maxStudents} siswa lain dipilih. Anda
-            selalu tercantum sebagai pengaju.
-          </p>
-          {atLimit ? (
-            <p className="text-xs text-muted-foreground">
-              Batas jumlah siswa tercapai. Lepaskan pilihan lain untuk
-              menambahkan siswa berbeda.
+          {trimmedQuery || selectedStudents.length > 0 ? (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <UsersRound className="size-3.5" />
+              {selectedIds.length} siswa lain dipilih. Anda selalu tercantum
+              sebagai pengaju.
             </p>
           ) : null}
         </>

@@ -67,7 +67,6 @@ type PermissionTypeOption = {
 type RequestRules = {
   minLeadDays: number;
   maxRangeDays: number;
-  maxStudentsPerRequest: number;
   defaultStartTime: string;
   defaultEndTime: string;
 };
@@ -160,7 +159,6 @@ export function PermissionRequestForm({
     .filter(Boolean)
     .join(" · ");
   const earliestStart = addDaysToDateOnly(today, settings.minLeadDays);
-  const maxOtherStudents = Math.max(0, settings.maxStudentsPerRequest - 1);
   const selectedType = types.find((type) => type.id === typeId) ?? types[0];
   const config = selectedType?.config ?? EMPTY_CONFIG;
 
@@ -318,12 +316,7 @@ export function PermissionRequestForm({
                   students={students}
                   requesterId={requester.id}
                   initialSelectedIds={state.values?.studentIds ?? []}
-                  maxStudents={maxOtherStudents}
                 />
-                <p className="text-xs text-muted-foreground">
-                  Maksimal {settings.maxStudentsPerRequest} siswa per pengajuan,
-                  termasuk Anda sebagai pengaju.
-                </p>
                 <FieldError message={errors?.studentIds?.[0]} />
               </div>
             </>

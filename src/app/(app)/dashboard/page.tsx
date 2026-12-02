@@ -3,14 +3,16 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Bell,
+  BellRing,
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
+  ClipboardPlus,
   Clock3,
+  ContactRound,
   FileClock,
-  FilePlus2,
   FileText,
-  History,
+  ScrollText,
   Settings2,
   ShieldCheck,
   UserRound,
@@ -55,6 +57,7 @@ type QuickAction = {
   label: string;
   description: string;
   icon: LucideIcon;
+  iconWrapperClassName?: string;
 };
 
 function getGreeting(): string {
@@ -208,25 +211,33 @@ function getQuickActions(role: AppRole): QuickAction[] {
         href: "/request-izin",
         label: "Ajukan Izin",
         description: "Buat dispensasi kegiatan asrama",
-        icon: FilePlus2,
+        icon: ClipboardPlus,
+        iconWrapperClassName:
+          "bg-blue-100 text-blue-700 ring-1 ring-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/25",
       },
       {
         href: "/riwayat-request",
         label: "Riwayat Izin",
         description: "Lihat pengajuan dan statusnya",
-        icon: History,
+        icon: ScrollText,
+        iconWrapperClassName:
+          "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
       },
       {
         href: "/notifikasi",
         label: "Notifikasi",
         description: "Pemberitahuan terbaru",
-        icon: Bell,
+        icon: BellRing,
+        iconWrapperClassName:
+          "bg-cyan-100 text-cyan-700 ring-1 ring-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/25",
       },
       {
         href: "/profil",
         label: "Profil",
         description: "Informasi akun Anda",
-        icon: UserRound,
+        icon: ContactRound,
+        iconWrapperClassName:
+          "bg-indigo-100 text-indigo-700 ring-1 ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25",
       },
     ];
   }
@@ -414,6 +425,7 @@ export default async function DashboardPage({
                   className={cn(
                     "flex size-9 shrink-0 items-center justify-center rounded-lg text-primary",
                     index === 0 ? "bg-primary text-primary-foreground" : "bg-primary/10",
+                    action.iconWrapperClassName,
                   )}
                 >
                   <action.icon className="size-4" />

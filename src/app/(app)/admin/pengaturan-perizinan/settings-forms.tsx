@@ -198,7 +198,6 @@ export function PermissionSettingsForm({
   settings: {
     minLeadDays: number;
     maxRangeDays: number;
-    maxStudentsPerRequest: number;
     approvalDeadlineDays: number;
     defaultStartTime: string;
     defaultEndTime: string;
@@ -244,26 +243,6 @@ export function PermissionSettingsForm({
             className="h-9"
           />
           <FieldError message={errors?.maxRangeDays?.[0]} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="maxStudentsPerRequest">
-            Maksimal siswa per pengajuan
-          </Label>
-          <Input
-            id="maxStudentsPerRequest"
-            name="maxStudentsPerRequest"
-            type="number"
-            min={1}
-            max={100}
-            defaultValue={settings.maxStudentsPerRequest}
-            required
-            className="h-9"
-          />
-          <p className="text-xs text-muted-foreground">
-            Termasuk siswa yang mengajukan.
-          </p>
-          <FieldError message={errors?.maxStudentsPerRequest?.[0]} />
         </div>
 
         <div className="space-y-2">
