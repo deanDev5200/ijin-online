@@ -19,7 +19,7 @@ function SubmitButton() {
     <Button
       type="submit"
       size="lg"
-      className="h-10 w-full rounded-xl bg-linear-to-r from-blue-600 to-blue-700 shadow-md shadow-blue-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-600/30 active:translate-y-0"
+      className="h-12 w-full rounded-2xl bg-linear-to-r from-blue-600 via-blue-500 to-indigo-600 text-base font-semibold text-white shadow-lg shadow-blue-500/30 transition-all duration-150 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/35 active:scale-[0.98]"
       disabled={pending}
     >
       {pending ? (
@@ -58,11 +58,11 @@ export function LoginForm({
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="username" className="font-medium">
+          <Label htmlFor="username" className="font-semibold text-blue-950">
             Username
           </Label>
           <div className="relative">
-            <UserRound className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <UserRound className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-blue-500" />
             <Input
               id="username"
               name="username"
@@ -76,7 +76,7 @@ export function LoginForm({
               minLength={3}
               maxLength={20}
               aria-invalid={Boolean(usernameError)}
-              className="h-10 rounded-xl border-slate-200 bg-slate-50/80 pl-10 hover:border-blue-300 focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-500/10"
+              className="h-12 rounded-2xl border-slate-200/80! bg-slate-50/80! pl-11 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15"
             />
           </div>
           {usernameError ? (
@@ -86,10 +86,10 @@ export function LoginForm({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="password" className="font-medium">
+            <Label htmlFor="password" className="font-semibold text-blue-950">
               Password
             </Label>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-blue-600">
               Minimal 6 karakter
             </span>
           </div>
@@ -101,7 +101,7 @@ export function LoginForm({
             required
             maxLength={72}
             aria-invalid={Boolean(passwordError)}
-            className="h-10 rounded-xl border-slate-200 bg-slate-50/80 pr-11 hover:border-blue-300 focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-blue-500/10"
+            className="h-12 rounded-2xl border-slate-200/80! bg-slate-50/80! pr-14 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15"
           />
           {passwordError ? (
             <p className="text-xs text-destructive">{passwordError}</p>
@@ -111,7 +111,7 @@ export function LoginForm({
         {state.status === "error" && state.message ? (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
           >
             {state.message}
           </div>
@@ -121,9 +121,9 @@ export function LoginForm({
       </form>
 
       {showDemo ? (
-        <div className="rounded-2xl border border-dashed border-primary/30 bg-linear-to-br from-primary/[0.07] to-transparent p-3">
-          <p className="text-xs font-semibold text-foreground">Akun demo</p>
-          <dl className="mt-2 grid gap-1 text-xs text-muted-foreground">
+        <div className="rounded-2xl border border-dashed border-blue-300/70 bg-linear-to-br from-blue-50 to-white p-3">
+          <p className="text-xs font-semibold text-blue-900">Akun demo</p>
+          <dl className="mt-2 grid gap-1 text-xs text-blue-700/80">
             <div className="flex justify-between gap-3">
               <dt>Siswa</dt>
               <dd className="font-mono text-foreground">fauzi / 123456</dd>

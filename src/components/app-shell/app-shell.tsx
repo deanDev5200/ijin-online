@@ -63,11 +63,13 @@ function SidebarLink({
   active,
   unreadCount,
   onNavigate,
+  mobile = false,
 }: {
   item: NavItem;
   active: boolean;
   unreadCount: number;
   onNavigate?: () => void;
+  mobile?: boolean;
 }) {
   const showUnread = item.href === "/notifikasi" && unreadCount > 0;
 
@@ -79,16 +81,20 @@ function SidebarLink({
       className={cn(
         "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
         active
-          ? "bg-linear-to-r from-primary/20 to-primary/5 text-primary shadow-[0_10px_24px_-20px_rgba(37,99,235,0.9)] ring-1 ring-primary/25 before:absolute before:top-1/2 before:left-0 before:h-6 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-primary"
-          : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+          ? "bg-linear-to-r from-blue-700 via-blue-700 to-indigo-700 text-white shadow-[0_12px_28px_-20px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/30 before:absolute before:top-1/2 before:left-0 before:h-6 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-white/75"
+          : mobile
+            ? "text-blue-950/70 hover:bg-blue-100/75 hover:text-blue-800"
+            : "text-muted-foreground hover:bg-sidebar-accent/75 hover:text-sidebar-accent-foreground",
       )}
     >
       <item.icon
         className={cn(
           "size-4 shrink-0",
           active
-            ? "text-primary"
-            : "text-muted-foreground group-hover:text-sidebar-accent-foreground",
+            ? "text-white"
+            : mobile
+              ? "text-blue-600/85 group-hover:text-blue-800"
+              : "text-blue-600/70 group-hover:text-sidebar-accent-foreground",
         )}
       />
       <span className="flex-1 truncate">{item.label}</span>
@@ -97,8 +103,10 @@ function SidebarLink({
           className={cn(
             "flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
             active
-              ? "bg-white/20 text-primary-foreground"
-              : "bg-primary/10 text-primary",
+              ? "bg-white/20 text-white ring-1 ring-white/25"
+              : mobile
+                ? "bg-white/80 text-blue-700 ring-1 ring-blue-200"
+                : "bg-primary/10 text-primary",
           )}
         >
           {unreadCount > 99 ? "99+" : unreadCount}
@@ -112,32 +120,77 @@ function SidebarContent({
   user,
   unreadCount,
   onNavigate,
+  variant = "desktop",
 }: {
   user: SessionUser;
   unreadCount: number;
   onNavigate?: () => void;
+  variant?: "desktop" | "mobile";
 }) {
   const pathname = usePathname();
   const sections = getNavigation(user.role);
+  const mobile = variant === "mobile";
 
   return (
-    <div className="flex h-full flex-col bg-sidebar">
-      <div className="flex h-16 items-center gap-3 border-b border-primary/10 bg-linear-to-r from-white via-blue-50/60 to-white px-5">
+    <div
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden",
+        mobile
+          ? "bg-linear-to-b from-blue-100 via-blue-50 to-white text-blue-950"
+          : "bg-sidebar",
+      )}
+    >
+      {mobile ? (
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -top-24 -right-20 size-64 rounded-full bg-blue-300/40 blur-3xl" />
+          <div className="absolute -bottom-24 -left-20 size-64 rounded-full bg-indigo-300/25 blur-3xl" />
+          <div className="absolute inset-x-0 top-0 h-52 bg-linear-to-b from-white/60 to-transparent" />
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "relative z-10 flex h-16 items-center gap-3",
+          mobile
+            ? "border-b border-sky-200/70 bg-white/45 pr-14 pl-5 backdrop-blur-md"
+            : "border-b border-primary/10 bg-linear-to-r from-white via-blue-50/60 to-white px-5",
+        )}
+      >
         <EdispenLogo className="size-10 shrink-0" />
         <div className="min-w-0">
-          <p className="truncate text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+          <p
+            className={cn(
+              "truncate text-[10px] font-semibold tracking-[0.16em] uppercase",
+              mobile ? "text-blue-600/75" : "text-muted-foreground",
+            )}
+          >
             {schoolName}
           </p>
-          <p className="truncate text-sm font-semibold">{appName}</p>
+          <p
+            className={cn(
+              "truncate text-sm font-semibold",
+              mobile && "text-blue-950",
+            )}
+          >
+            {appName}
+          </p>
         </div>
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <nav className="relative z-10 flex-1 space-y-6 overflow-y-auto px-3 py-4">
         {sections.map((section) => (
           <div key={section.title}>
-            <p className="flex items-center gap-2 px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground/80 uppercase">
+            <p
+              className={cn(
+                "flex items-center gap-2 px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] uppercase",
+                mobile ? "text-blue-700/65" : "text-muted-foreground/80",
+              )}
+            >
               <span
-                className="h-px w-3 rounded-full bg-primary/60"
+                className={cn(
+                  "h-px w-3 rounded-full",
+                  mobile ? "bg-sky-400" : "bg-primary/60",
+                )}
                 aria-hidden="true"
               />
               {section.title}
@@ -150,6 +203,7 @@ function SidebarContent({
                     active={isNavItemActive(pathname, item.href)}
                     unreadCount={unreadCount}
                     onNavigate={onNavigate}
+                    mobile={mobile}
                   />
                 </li>
               ))}
@@ -158,8 +212,22 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="border-t p-3">
-        <div className="flex items-center gap-3 rounded-xl bg-linear-to-br from-primary/15 to-sidebar-accent/70 p-3 ring-1 ring-primary/15">
+      <div
+        className={cn(
+          "relative z-10 p-3",
+          mobile
+            ? "border-t border-sky-200/70 bg-white/35 backdrop-blur-md"
+            : "border-t",
+        )}
+      >
+        <div
+          className={cn(
+            "flex items-center gap-3 rounded-xl p-3",
+            mobile
+              ? "bg-white/75 shadow-[0_16px_32px_-28px_rgba(37,99,235,0.9)] ring-1 ring-sky-200/80"
+              : "bg-linear-to-br from-primary/15 to-sidebar-accent/70 ring-1 ring-primary/15",
+          )}
+        >
           <Avatar>
             {user.avatarUrl ? (
               <AvatarImage
@@ -172,14 +240,38 @@ function SidebarContent({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{user.fullName}</p>
-            <p className="truncate text-xs text-primary">
+            <p
+              className={cn(
+                "truncate text-sm font-medium",
+                mobile && "text-blue-950",
+              )}
+            >
+              {user.fullName}
+            </p>
+            <p
+              className={cn(
+                "truncate text-xs",
+                mobile ? "text-blue-600" : "text-primary",
+              )}
+            >
               {ROLE_LABELS[user.role]}
             </p>
           </div>
-          <span className="size-2 shrink-0 rounded-full bg-primary/80 ring-4 ring-primary/10" />
+          <span
+            className={cn(
+              "size-2 shrink-0 rounded-full",
+              mobile
+                ? "bg-sky-400 ring-4 ring-sky-300/25"
+                : "bg-primary/80 ring-4 ring-primary/10",
+            )}
+          />
         </div>
-        <p className="px-1 pt-3 text-[11px] text-muted-foreground">
+        <p
+          className={cn(
+            "px-1 pt-3 text-[11px]",
+            mobile ? "text-blue-700/60" : "text-muted-foreground",
+          )}
+        >
           {appName} · Dikembangkan oleh Dhika Sumarta
         </p>
       </div>
@@ -207,24 +299,27 @@ export function AppShell({
 
   return (
     <div className="min-h-svh bg-background">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-blue-200/70 lg:block">
         <SidebarContent user={user} unreadCount={unreadCount} />
       </aside>
 
       <div className="lg:pl-72">
-        <header className="app-shell-header sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-primary/10 bg-linear-to-r from-white via-blue-50/60 to-white px-3 backdrop-blur sm:gap-3 sm:px-6">
+        <header className="app-shell-header sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-blue-200/70 bg-linear-to-r from-white via-blue-50/70 to-white px-4 backdrop-blur sm:gap-3 sm:px-6">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
-                variant="ghost"
+                variant="default"
                 size="icon"
-                className="lg:hidden"
+                className="rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_10px_22px_-14px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/30 hover:from-blue-800 hover:to-indigo-800 hover:text-white lg:hidden"
                 aria-label="Buka menu navigasi"
               >
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
+            <SheetContent
+              side="left"
+              className="mobile-nav-sheet w-80 max-w-[86vw] border-r border-blue-200/70 bg-transparent p-0 shadow-2xl"
+            >
               <SheetTitle className="sr-only">Navigasi utama</SheetTitle>
               <SheetDescription className="sr-only">
                 Menu navigasi aplikasi sesuai peran Anda.
@@ -233,17 +328,18 @@ export function AppShell({
                 user={user}
                 unreadCount={unreadCount}
                 onNavigate={() => setMobileOpen(false)}
+                variant="mobile"
               />
             </SheetContent>
           </Sheet>
 
           <div className="min-w-0 flex-1">
-            <p className="hidden text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase sm:block">
+            <p className="hidden text-[10px] font-semibold tracking-[0.16em] text-blue-700/70 uppercase sm:block">
               {schoolName}
             </p>
-            <h1 className="flex items-center gap-2 truncate text-base font-semibold">
+            <h1 className="flex items-center gap-2 truncate text-base font-semibold text-blue-950">
               <span
-                className="size-1.5 shrink-0 rounded-full bg-primary ring-3 ring-primary/15"
+                className="size-1.5 shrink-0 rounded-full bg-blue-600 ring-3 ring-blue-500/15"
                 aria-hidden="true"
               />
               {pageTitle}
@@ -254,7 +350,7 @@ export function AppShell({
             variant="ghost"
             size="icon"
             asChild
-            className="relative"
+            className="relative bg-blue-50/80 text-blue-800 ring-1 ring-blue-200/70 hover:bg-blue-100 hover:text-blue-900"
             aria-label={notificationLabel}
           >
             <Link href="/notifikasi">
@@ -327,7 +423,17 @@ export function AppShell({
           </DropdownMenu>
         </header>
 
-        <main className="app-shell-main app-page-enter relative p-4 sm:p-6 lg:p-8">
+        <main className="app-shell-main app-page-enter relative min-h-[calc(100svh-4rem)] p-4 sm:p-6 lg:p-8">
+          <div className="page-ribbon-frame" aria-hidden="true">
+            <span className="page-ribbon page-ribbon-top" />
+            <span className="page-ribbon page-ribbon-right" />
+            <span className="page-ribbon page-ribbon-bottom" />
+            <span className="page-ribbon page-ribbon-left" />
+            <span className="page-ribbon-knot page-ribbon-knot-tl" />
+            <span className="page-ribbon-knot page-ribbon-knot-tr" />
+            <span className="page-ribbon-knot page-ribbon-knot-bl" />
+            <span className="page-ribbon-knot page-ribbon-knot-br" />
+          </div>
           <div className="relative z-10 mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

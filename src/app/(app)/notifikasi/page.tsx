@@ -108,7 +108,7 @@ export default async function NotificationsPage() {
               className="pointer-events-none absolute -top-4 left-1/2 size-24 -translate-x-1/2 rounded-full bg-primary/[0.06]"
               aria-hidden="true"
             />
-            <div className="relative flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-8 ring-primary/5">
+            <div className="relative flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_12px_24px_-14px_rgba(29,78,216,0.9)] ring-8 ring-blue-500/10">
               <BellOff className="size-6" />
             </div>
             <div className="relative">
@@ -122,7 +122,7 @@ export default async function NotificationsPage() {
       ) : (
         <Card>
           <CardHeader className="grid-cols-[auto_1fr_auto] items-center gap-3 space-y-0">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               <Bell className="size-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
@@ -149,16 +149,16 @@ export default async function NotificationsPage() {
                   <li
                     key={notification.id}
                     className={cn(
-                      "flex gap-3 px-4 py-4 transition-colors hover:bg-muted/30 sm:px-6",
-                      !notification.isRead && "bg-primary/[0.035]",
+                      "flex gap-3 px-4 py-4 transition-colors hover:bg-blue-50/60 sm:px-6",
+                      !notification.isRead && "bg-blue-50/70",
                     )}
                   >
                     <div
                       className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-xl",
+                        "flex size-10 shrink-0 items-center justify-center rounded-xl",
                         notification.isRead
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-primary/10 text-primary",
+                          ? "bg-blue-50 text-blue-500 ring-1 ring-blue-200/70"
+                          : "bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25",
                       )}
                     >
                       <Bell className="size-4" />
@@ -183,7 +183,7 @@ export default async function NotificationsPage() {
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                         {notification.message}
                       </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-muted/40 px-2.5 py-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-blue-200/60 bg-blue-50/60 px-2.5 py-1.5">
                         <p className="text-xs text-muted-foreground/80">
                           {dateFormatter.format(notification.createdAt)}
                         </p>

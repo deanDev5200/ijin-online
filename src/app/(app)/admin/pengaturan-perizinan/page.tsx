@@ -131,8 +131,8 @@ export default async function PermissionSettingsPage() {
               ) : null}
             </div>
 
-            <div className="rounded-lg border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-              <p className="flex items-center gap-1.5 font-medium text-foreground">
+            <div className="rounded-lg border border-blue-200/70 bg-blue-50/60 px-3 py-2 text-xs leading-relaxed text-blue-800">
+              <p className="flex items-center gap-1.5 font-medium text-blue-950">
                 <Clock3 className="size-3.5" />
                 Batas waktu persetujuan {settings.approvalDeadlineDays} hari
               </p>
@@ -166,7 +166,7 @@ export default async function PermissionSettingsPage() {
             types.map((type) => (
               <details
                 key={type.id}
-                className="group rounded-xl border bg-background"
+                className="group rounded-xl border border-blue-200/70 bg-background"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
@@ -177,7 +177,7 @@ export default async function PermissionSettingsPage() {
                         variant="outline"
                         className={
                           type.isActive
-                            ? "border-primary/30 bg-primary/10 text-[10px] text-primary"
+                            ? "border-blue-300/80 bg-blue-100 text-[10px] text-blue-800"
                             : "bg-muted text-[10px] text-muted-foreground"
                         }
                       >

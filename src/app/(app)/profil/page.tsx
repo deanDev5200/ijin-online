@@ -40,11 +40,11 @@ function InfoItem({
   value: string | null | undefined;
 }) {
   return (
-    <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+    <div className="rounded-lg border border-blue-200/70 bg-blue-50/60 px-3 py-2.5">
+      <dt className="text-xs font-medium tracking-wide text-blue-700/80 uppercase">
         {label}
       </dt>
-      <dd className="mt-1 text-sm font-medium">{value || "—"}</dd>
+      <dd className="mt-1 text-sm font-medium text-blue-950">{value || "—"}</dd>
     </div>
   );
 }
@@ -72,7 +72,7 @@ export default async function ProfilePage() {
       {isStudent ? (
         <Card className="bg-linear-to-br from-primary/5 via-background to-background">
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               <Camera className="size-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
@@ -95,7 +95,7 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <Card>
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               <UserRound className="size-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
@@ -131,7 +131,7 @@ export default async function ProfilePage() {
 
         <Card>
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               {isStudent ? (
                 <GraduationCap className="size-4" />
               ) : (
@@ -159,8 +159,8 @@ export default async function ProfilePage() {
                 <InfoItem label="NIP" value={user.nip} />
               )}
             </dl>
-            <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-border/60 bg-muted/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-background text-primary ring-1 ring-foreground/10">
+            <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-blue-200/70 bg-blue-50/60 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white ring-1 ring-blue-500/20">
                 <LockKeyhole className="size-3.5" />
               </span>
               <p>
@@ -174,7 +174,7 @@ export default async function ProfilePage() {
 
       <Card>
         <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
             <KeyRound className="size-4" />
           </div>
           <div className="min-w-0 flex-1 space-y-1">

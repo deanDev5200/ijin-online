@@ -67,11 +67,13 @@ function InfoItem({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <dt className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <dt className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-blue-700/80 uppercase">
         <Icon className="size-3" />
         {label}
       </dt>
-      <dd className="mt-1 text-sm font-medium break-words">{value}</dd>
+      <dd className="mt-1 text-sm font-medium break-words text-blue-950">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -154,7 +156,7 @@ export function RequestDetail({
 
   return (
     <div className="space-y-6">
-      <Card className="bg-linear-to-br from-primary/5 via-background to-background">
+      <Card className="bg-linear-to-br from-blue-100/70 via-background to-background">
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <RequestStatusBadge status={request.status} />
@@ -349,7 +351,7 @@ export function RequestDetail({
           </Card>
 
           {depositItems.length > 0 ? (
-            <Card className="bg-linear-to-br from-primary/5 to-card">
+            <Card className="bg-linear-to-br from-blue-100/60 to-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <ClipboardList className="size-4 text-primary" />

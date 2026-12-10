@@ -341,22 +341,33 @@ export default async function DashboardPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-primary">
+      <div className="dashboard-hero relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-blue-300/30 px-4 py-4 sm:px-6 sm:py-6 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="pointer-events-none absolute -top-20 -right-12 size-56 rounded-full bg-white/10"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-20 left-1/3 size-48 rounded-full bg-blue-300/10"
+          aria-hidden="true"
+        />
+        <div className="relative z-10">
+          <p className="text-sm font-medium text-blue-100">
             {getGreeting()}, {firstName}
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-balance text-white sm:text-3xl">
             Ringkasan Perizinan Terpadu
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-blue-100">
             {subtitle}
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:items-end">
+        <div className="relative z-10 flex w-full flex-col gap-2 sm:items-end lg:w-auto lg:shrink-0">
           <LiveClock initialNow={now.toISOString()} />
-          <Badge variant="outline" className="w-fit gap-1.5 py-1">
-            <ShieldCheck className="size-3.5 text-primary" />
+          <Badge
+            variant="outline"
+            className="w-fit gap-1.5 border-white/30 bg-white/15 py-1 text-white backdrop-blur"
+          >
+            <ShieldCheck className="size-3.5 text-blue-100" />
             Akun aktif · {ROLE_LABELS[user.role]}
           </Badge>
         </div>
@@ -375,12 +386,12 @@ export default async function DashboardPage({
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href} className="group block">
-            <Card className="dashboard-stat-card h-full transition-all group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
+            <Card className="dashboard-stat-card h-full transition-all group-hover:-translate-y-0.5 group-hover:border-blue-400/50 group-hover:shadow-md">
               <CardContent className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm text-muted-foreground">{stat.label}</p>
-                    <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                    <p className="text-sm text-blue-900/70">{stat.label}</p>
+                    <p className="mt-2 text-3xl font-semibold tracking-tight text-blue-950 tabular-nums">
                       {stat.value}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -391,7 +402,7 @@ export default async function DashboardPage({
                       <ArrowUpRight className="size-3" />
                     </span>
                   </div>
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_10px_20px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25 transition-transform group-hover:scale-105">
                     <stat.icon className="size-5" />
                   </div>
                 </div>
@@ -415,19 +426,13 @@ export default async function DashboardPage({
                 key={action.href}
                 href={action.href}
                 className={cn(
-                  "group flex items-center gap-3 rounded-xl border p-3 transition-all hover:border-primary/30 hover:bg-accent",
+                  "group flex items-center gap-3 rounded-xl border p-3 transition-all hover:border-blue-400/60 hover:bg-blue-50/80",
                   index === 0
-                    ? "border-primary/20 bg-linear-to-br from-primary/10 to-background"
-                    : "bg-background",
+                    ? "border-blue-300/60 bg-linear-to-br from-blue-100/70 to-white"
+                    : "border-blue-200/60 bg-white",
                 )}
               >
-                <div
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg text-primary",
-                    index === 0 ? "bg-primary text-primary-foreground" : "bg-primary/10",
-                    action.iconWrapperClassName,
-                  )}
-                >
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
                   <action.icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1">

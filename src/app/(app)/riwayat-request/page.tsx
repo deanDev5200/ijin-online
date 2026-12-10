@@ -152,10 +152,10 @@ export default async function RequestHistoryPage({
             href={filterHref(item.value)}
             aria-current={filter === item.value ? "page" : undefined}
             className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs",
               filter === item.value
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-primary/20 bg-primary/5 text-primary hover:bg-primary/10",
+                ? "border-blue-700 bg-linear-to-r from-blue-700 to-indigo-700 text-white shadow-sm shadow-blue-700/20"
+                : "border-blue-300/70 bg-blue-50/80 text-blue-800 hover:border-blue-400 hover:bg-blue-100",
             )}
           >
             {item.label}
@@ -174,7 +174,7 @@ export default async function RequestHistoryPage({
               className="pointer-events-none absolute -top-4 left-1/2 size-24 -translate-x-1/2 rounded-full bg-primary/[0.06]"
               aria-hidden="true"
             />
-            <div className="relative flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-8 ring-primary/5">
+            <div className="relative flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_12px_24px_-14px_rgba(29,78,216,0.9)] ring-8 ring-blue-500/10">
               <History className="size-6" />
             </div>
             <div className="relative">
@@ -197,7 +197,7 @@ export default async function RequestHistoryPage({
         <div className="space-y-3">
           <Card>
             <CardHeader className="grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
                 <History className="size-4" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">

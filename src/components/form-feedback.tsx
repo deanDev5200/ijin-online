@@ -10,7 +10,7 @@ export function FormFeedback({ state }: { state: ActionState }) {
 
   if (state.status === "success") {
     return (
-      <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
+      <div className="flex items-start gap-2.5 rounded-xl border border-blue-300/70 bg-blue-50 px-4 py-3 text-sm text-blue-800">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
         <p className="font-medium">{state.message}</p>
       </div>

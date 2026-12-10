@@ -84,7 +84,7 @@ export function RequestListItem({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-lg border border-blue-200/60 bg-blue-50/60 px-3 py-2 text-xs text-blue-800/80">
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="size-3.5 shrink-0" />
                 {formatDateRange(request.startDate, request.endDate)}

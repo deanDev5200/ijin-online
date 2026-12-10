@@ -179,7 +179,7 @@ export default async function AccountDetailPage({
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <Card>
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               <UserRound className="size-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
@@ -209,7 +209,7 @@ export default async function AccountDetailPage({
         <div className="space-y-6">
           <Card>
             <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
                 <KeyRound className="size-4" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
@@ -256,7 +256,7 @@ export default async function AccountDetailPage({
       </div>
 
       {account.role === "PEMBINA" ? (
-        <div className="flex items-start gap-2.5 rounded-lg border bg-muted/30 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+        <div className="flex items-start gap-2.5 rounded-lg border border-blue-200/70 bg-blue-50/60 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
           <p>
             Untuk mengatur apakah akun ini dapat dipilih pada pengajuan siswa,

@@ -59,7 +59,7 @@ export default async function LoginPage({
 
   return (
     <div
-      className={`${loginFont.className} grid min-h-screen bg-background antialiased lg:h-screen lg:grid-cols-2 lg:overflow-hidden`}
+      className={`${loginFont.className} grid min-h-dvh bg-background antialiased lg:h-screen lg:grid-cols-2 lg:overflow-hidden`}
     >
       <aside className="login-hero relative hidden overflow-hidden p-7 text-blue-50 lg:flex lg:flex-col lg:justify-between xl:px-12 xl:py-8">
         <div className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-sky-300/30 blur-[100px]" />
@@ -83,26 +83,30 @@ export default async function LoginPage({
         />
 
         <div className="relative flex items-center gap-3">
-          <EdispenLogo className="size-10 shrink-0" />
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/95 shadow-lg shadow-blue-900/15 backdrop-blur-md">
+            <EdispenLogo variant="mono" className="size-9 text-blue-600" />
+          </div>
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-blue-200 uppercase">
-              PORTAL PERIZINAN
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-blue-50/85 uppercase">
+              {schoolName}
             </p>
-            <p className="text-sm font-medium text-white">{appName}</p>
+            <p className="text-lg font-bold text-white drop-shadow-sm">
+              {appName}
+            </p>
           </div>
         </div>
 
         <div className="relative max-w-xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-xs font-medium text-blue-50 shadow-lg shadow-blue-950/10 backdrop-blur-xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-xs font-semibold text-blue-100 shadow-lg shadow-blue-950/10 backdrop-blur-xl">
             <ShieldCheck className="size-3.5" />
             Sistem Perizinan &amp; Dispensasi Digital
           </div>
 
           <div className="space-y-2.5">
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance text-white xl:text-4xl">
+            <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance text-white xl:text-4xl">
               Proses dispensasi lebih cepat, transparan, dan rapi.
             </h1>
-            <p className="max-w-lg text-sm leading-relaxed text-blue-100/80">
+            <p className="max-w-lg text-sm leading-relaxed text-blue-100/90">
               Ajukan dispensasi kegiatan, pantau persetujuan, dan simpan riwayat
               izin dalam satu tempat.
             </p>
@@ -130,55 +134,73 @@ export default async function LoginPage({
           </ul>
         </div>
 
-        <p className="invisible relative text-xs text-blue-200/70" aria-hidden="true">
-          &nbsp;
+        <p className="relative text-xs text-blue-200/70">
+          © {new Date().getFullYear()} {appName} · Dikembangkan oleh Dhika Sumarta
         </p>
       </aside>
 
-      <main className="login-panel relative flex items-center justify-center overflow-hidden px-5 py-8 sm:px-8 lg:py-4">
-        <div className="pointer-events-none absolute inset-0 opacity-80 [background-image:radial-gradient(rgba(59,130,246,0.18)_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div className="pointer-events-none absolute -top-28 -right-24 size-96 rounded-full bg-blue-300/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 size-96 rounded-full bg-indigo-300/20 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/4 left-1/2 size-[26rem] -translate-x-1/2 rounded-full bg-linear-to-br from-white/70 via-sky-100/30 to-transparent blur-3xl" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-white/45 via-white/10 to-transparent" />
-        <div className="login-content relative w-full max-w-md">
-          <div className="mb-5 flex items-center gap-3 lg:hidden">
-            <EdispenLogo className="size-10 shrink-0" />
+      <main className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-linear-to-br from-blue-600 via-blue-500 to-sky-400 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:min-h-0 lg:items-center lg:justify-center lg:bg-white lg:bg-none lg:px-8 lg:py-4">
+        <div
+          className="pointer-events-none absolute -top-24 -left-24 size-80 rounded-full bg-sky-300/30 blur-3xl lg:hidden"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute top-1/3 -right-24 size-80 rounded-full bg-indigo-400/25 blur-3xl lg:hidden"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-28 left-1/2 size-96 -translate-x-1/2 rounded-full bg-white/15 blur-3xl lg:hidden"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-blue-600/30 via-blue-500/10 to-transparent lg:hidden"
+          aria-hidden="true"
+        />
+        <div className="pointer-events-none absolute inset-0 hidden opacity-80 [background-image:radial-gradient(rgba(59,130,246,0.18)_1px,transparent_1px)] [background-size:22px_22px] lg:block" />
+        <div className="pointer-events-none absolute -top-28 -right-24 hidden size-96 rounded-full bg-blue-300/25 blur-3xl lg:block" />
+        <div className="pointer-events-none absolute -bottom-32 -left-24 hidden size-96 rounded-full bg-indigo-300/20 blur-3xl lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-linear-to-t from-white/45 via-white/10 to-transparent lg:block" />
+
+        <div className="login-content relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-6 lg:flex-none lg:py-0">
+          <div className="mb-7 flex items-center gap-3 lg:hidden">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/95 shadow-lg shadow-blue-900/15 backdrop-blur-md">
+              <EdispenLogo variant="mono" className="size-9 text-blue-600" />
+            </div>
             <div>
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-blue-50/85 uppercase">
                 {schoolName}
               </p>
-              <p className="text-sm font-semibold">{appName}</p>
+              <p className="text-lg font-bold text-white drop-shadow-sm">
+                {appName}
+              </p>
             </div>
           </div>
 
           <div className="mb-5 space-y-2">
-            <p className="text-xs font-semibold tracking-widest text-primary uppercase">
+            <p className="inline-flex w-fit rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md lg:border-blue-200 lg:bg-blue-50 lg:text-primary lg:backdrop-blur-none">
               PORTAL AKSES
             </p>
-            <h2 className="text-2xl leading-tight font-semibold tracking-tight">
+            <h2 className="text-2xl leading-tight font-bold tracking-tight text-white drop-shadow-sm lg:text-slate-900 lg:drop-shadow-none">
               Selamat datang kembali
             </h2>
-            <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="text-sm leading-relaxed text-blue-50/90 lg:text-slate-600">
               Masuk menggunakan akun pribadi Anda untuk mengajukan dispensasi
               dan memantau status perizinan.
             </p>
           </div>
 
-          <div className="login-card relative overflow-hidden rounded-2xl border border-blue-200/80 bg-white/95 p-4 shadow-xl shadow-blue-950/10 backdrop-blur-sm sm:p-5">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-blue-500/20 via-sky-200/10 to-transparent" />
-            <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-blue-600 via-blue-500 to-cyan-400" />
+          <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/95 p-6 shadow-[0_20px_50px_rgba(30,58,138,0.22)] backdrop-blur-xl">
             <LoginForm next={next} showDemo={showDemo} />
           </div>
 
-          <p className="mt-4 text-center text-xs text-muted-foreground">
+          <p className="mt-5 text-center text-xs leading-relaxed text-white/90 lg:text-muted-foreground">
             Belum punya akun? Hubungi administrator sekolah atau asrama.
           </p>
-
-          <p className="mt-5 text-center text-[11px] text-slate-500/80 lg:hidden">
-            © {new Date().getFullYear()} {appName} · Dikembangkan oleh Dhika Sumarta
-          </p>
         </div>
+
+        <p className="relative mt-6 text-center text-[11px] leading-relaxed text-white/75 lg:hidden">
+          © {new Date().getFullYear()} {appName} · Dikembangkan oleh Dhika Sumarta
+        </p>
 
         <p className="absolute inset-x-0 bottom-12 hidden text-center text-[11px] text-slate-500/80 lg:block">
           © {new Date().getFullYear()} {appName} · Dikembangkan oleh Dhika Sumarta

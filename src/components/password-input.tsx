@@ -16,7 +16,7 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
     <div className="relative">
       <Input
         type={visible ? "text" : "password"}
-        className={cn("pr-10", className)}
+        className={cn("pr-12", className)}
         {...props}
       />
       <Button
@@ -24,7 +24,7 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
         variant="ghost"
         size="icon-sm"
         tabIndex={-1}
-        className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+        className="absolute top-1/2 right-0.5 size-11 -translate-y-1/2 text-slate-400 hover:bg-slate-100 hover:text-blue-600 [&_svg]:size-5"
         onClick={() => setVisible((current) => !current)}
         aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
       >

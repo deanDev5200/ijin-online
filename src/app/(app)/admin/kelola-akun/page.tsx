@@ -207,7 +207,7 @@ export default async function ManageAccountsPage({
           className="bg-linear-to-br from-primary/[0.05] via-card to-card transition-shadow hover:shadow-sm"
         >
           <CardContent className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               <UsersRound className="size-4" />
             </div>
             <div>
@@ -221,7 +221,7 @@ export default async function ManageAccountsPage({
           className="bg-linear-to-br from-primary/[0.05] via-card to-card transition-shadow hover:shadow-sm"
         >
           <CardContent className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
               <GraduationCap className="size-4" />
             </div>
             <div>
@@ -235,7 +235,7 @@ export default async function ManageAccountsPage({
           className="bg-linear-to-br from-primary/[0.05] via-card to-card transition-shadow hover:shadow-sm"
         >
           <CardContent className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-blue-100 text-blue-800 ring-1 ring-blue-300/60">
               <ShieldCheck className="size-4" />
             </div>
             <div>
@@ -246,9 +246,9 @@ export default async function ManageAccountsPage({
         </Card>
       </div>
 
-      <details className="group rounded-xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-sm">
+      <details className="group rounded-xl bg-card ring-1 ring-blue-300/60 transition-shadow hover:shadow-sm">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
             <FileSpreadsheet className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
@@ -270,9 +270,9 @@ export default async function ManageAccountsPage({
         </div>
       </details>
 
-      <details className="group rounded-xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-sm">
+      <details className="group rounded-xl bg-card ring-1 ring-blue-300/60 transition-shadow hover:shadow-sm">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
             <UsersRound className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
@@ -301,7 +301,7 @@ export default async function ManageAccountsPage({
 
       <Card>
         <CardHeader className="grid-cols-[auto_1fr] items-start gap-3 border-b">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
             <Search className="size-4" />
           </div>
           <div className="min-w-0 flex-1 space-y-1">
@@ -392,7 +392,7 @@ export default async function ManageAccountsPage({
               className="pointer-events-none absolute -top-4 left-1/2 size-24 -translate-x-1/2 rounded-full bg-primary/[0.06]"
               aria-hidden="true"
             />
-            <div className="relative flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-8 ring-primary/5">
+            <div className="relative flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_12px_24px_-14px_rgba(29,78,216,0.9)] ring-8 ring-blue-500/10">
               <Inbox className="size-6" />
             </div>
             <div className="relative">

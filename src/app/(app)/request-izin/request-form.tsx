@@ -72,10 +72,10 @@ type RequestRules = {
 };
 
 const textareaClassName =
-  "min-h-28 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
+  "min-h-28 w-full rounded-lg border border-blue-300/85 bg-white px-3 py-2 text-base transition-colors outline-none placeholder:text-blue-900/40 hover:border-blue-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-500/25 disabled:cursor-not-allowed disabled:bg-blue-50/60 disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:border-blue-400/25 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
 
 const selectClassName =
-  "h-10 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
+  "h-11 w-full rounded-lg border border-blue-300/85 bg-white px-3 py-1 text-base transition-colors outline-none hover:border-blue-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-500/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:border-blue-400/25 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) {
@@ -92,7 +92,7 @@ function SubmitButton({ disabled }: { disabled?: boolean }) {
     <Button
       type="submit"
       size="lg"
-      className="h-10"
+      className="h-11 w-full sm:w-auto"
       disabled={pending || disabled}
     >
       {pending ? (
@@ -633,7 +633,13 @@ export function PermissionRequestForm({
       ) : null}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" size="lg" className="h-10" asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="h-11 w-full sm:w-auto"
+          asChild
+        >
           <Link href="/dashboard">Batal</Link>
         </Button>
         <SubmitButton disabled={types.length === 0} />
