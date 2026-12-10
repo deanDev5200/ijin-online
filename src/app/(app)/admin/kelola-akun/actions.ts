@@ -8,6 +8,7 @@ import type {
   AccountActionState,
   ImportAccountsState,
 } from "@/lib/accounts/form-state";
+import type { ActionState } from "@/lib/form-state";
 import {
   parseStaffImportWorkbook,
   parseStudentImportWorkbook,
@@ -153,7 +154,7 @@ export async function createAccountAction(
             ? {
                 create: {
                   nip: data.nip,
-                  canBeMentor: data.role === "PEMBINA",
+                  canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(data.role),
                 },
               }
             : undefined,
@@ -316,11 +317,12 @@ export async function updateAccountAction(
           where: { userId: account.id },
           update: {
             nip: data.nip || null,
+            canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(account.role),
           },
           create: {
             userId: account.id,
             nip: data.nip || null,
-            canBeMentor: account.role === "PEMBINA",
+            canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(account.role),
           },
         });
       }
@@ -857,7 +859,7 @@ export async function importStaffAccountsAction(
                 staffProfile: {
                   create: {
                     nip: row.nip || null,
-                    canBeMentor: row.role === "PEMBINA",
+                    canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(row.role),
                   },
                 },
               },
@@ -925,4 +927,46 @@ export async function importStaffAccountsAction(
       errors,
     },
   };
+}
+
+
+export async function createStaffPositionAction(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireRole("ADMIN");
+
+  const name = getFormValue(formData, "name").trim().replace(/s+/g, " ");
+  if (name.length < 2 || name.length > 60) {
+    return { status: "error", message: "Nama jabatan harus 2-60 karakter." };
+  }
+
+  const staffPosition = (prisma as unknown as { staffPosition?: { create: (args: unknown) => Promise<unknown> } }).staffPosition;
+  if (!staffPosition) {
+    return { status: "error", message: "Model jabatan belum siap. Restart server setelah prisma generate/migrate." };
+  }
+
+  try {
+    await staffPosition.create({ data: { name } });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      return { status: "error", message: "Nama jabatan sudah ada." };
+    }
+    console.error(error);
+    return { status: "error", message: "Gagal menambah jabatan." };
+  }
+
+  revalidatePath("/admin/kelola-akun");
+  return { status: "success", message: `Jabatan "${name}" berhasil ditambahkan.` };
+}
+
+export async function toggleStaffPositionAction(formData: FormData): Promise<void> {
+  await requireRole("ADMIN");
+  const id = getFormValue(formData, "positionId");
+  const active = getFormValue(formData, "isActive") === "true";
+  if (!id) return;
+  const staffPosition = (prisma as unknown as { staffPosition?: { update: (args: unknown) => Promise<unknown> } }).staffPosition;
+  if (!staffPosition) return;
+  await staffPosition.update({ where: { id }, data: { isActive: active } }).catch(() => undefined);
+  revalidatePath("/admin/kelola-akun");
 }

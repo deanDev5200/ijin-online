@@ -156,7 +156,9 @@ function SidebarContent({
             : "border-b border-primary/10 bg-linear-to-r from-white via-blue-50/60 to-white px-5",
         )}
       >
-        <EdispenLogo className="size-10 shrink-0" />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#0b2f8f] via-[#0b1d3a] to-[#081828] p-1 shadow-sm shadow-blue-900/25 ring-1 ring-white/10">
+          <EdispenLogo className="size-full" />
+        </div>
         <div className="min-w-0">
           <p
             className={cn(

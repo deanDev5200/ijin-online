@@ -64,6 +64,13 @@ type PermissionTypeOption = {
   config: PermissionTypeConfig;
 };
 
+type MentorOption = {
+  id: string;
+  fullName: string;
+  role: string;
+  positionName: string | null;
+};
+
 type RequestRules = {
   minLeadDays: number;
   maxRangeDays: number;
@@ -134,12 +141,14 @@ const EMPTY_CONFIG: PermissionTypeConfig = {
 export function PermissionRequestForm({
   requester,
   students,
+  mentors,
   types,
   settings,
   today,
 }: {
   requester: Requester;
   students: SelectableStudent[];
+  mentors: MentorOption[];
   types: PermissionTypeOption[];
   settings: RequestRules;
   today: string;
@@ -153,6 +162,7 @@ export function PermissionRequestForm({
     state.values?.typeId ??
     (types.length === 1 ? types[0]?.id ?? "" : "");
   const [typeId, setTypeId] = useState(initialTypeId);
+  const [mentorId, setMentorId] = useState(state.values?.mentorId ?? "");
 
   const errors = state.fieldErrors;
   const requesterMeta = [requester.nis, requester.kelas, requester.grha]
@@ -249,6 +259,46 @@ export function PermissionRequestForm({
               <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
               <span>{config.formGuide}</span>
             </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <UserRound className="size-4 text-primary" />
+            Pembina / Matta Pitta
+          </CardTitle>
+          <CardDescription>
+            Pilih Pembina atau Matta Pitta yang terlibat pada dispensasi ini. Wajib dipilih.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Label htmlFor="mentorId">Pembina / Matta Pitta yang terlibat</Label>
+          <select
+            id="mentorId"
+            name="mentorId"
+            value={mentorId}
+            onChange={(event) => setMentorId(event.target.value)}
+            required
+            aria-invalid={Boolean(errors?.mentorId?.[0])}
+            className={selectClassName}
+          >
+            <option value="" disabled>
+              Pilih Pembina / Matta Pitta
+            </option>
+            {mentors.map((mentor) => (
+              <option key={mentor.id} value={mentor.id}>
+                {mentor.fullName}
+                {mentor.positionName ? ` — ${mentor.positionName}` : ""}
+              </option>
+            ))}
+          </select>
+          <FieldError message={errors?.mentorId?.[0]} />
+          {mentors.length === 0 ? (
+            <p className="text-xs text-destructive">
+              Belum ada Pembina/Matta Pitta aktif. Hubungi admin.
+            </p>
           ) : null}
         </CardContent>
       </Card>
@@ -642,7 +692,7 @@ export function PermissionRequestForm({
         >
           <Link href="/dashboard">Batal</Link>
         </Button>
-        <SubmitButton disabled={types.length === 0} />
+        <SubmitButton disabled={types.length === 0 || mentors.length === 0} />
       </div>
     </form>
   );

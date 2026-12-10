@@ -1,11 +1,13 @@
 import {
   Bell,
+  CalendarCheck2,
   ClipboardCheck,
   ClipboardList,
   FileClock,
   FilePlus2,
   History,
   LayoutDashboard,
+  MonitorActivity,
   Settings2,
   UserRound,
   UsersRound,
@@ -61,8 +63,28 @@ const approvalItems: NavItem[] = [
   },
 ];
 
+const monitoringItem: NavItem = {
+  href: "/monitoring-dispen",
+  label: "Monitoring Dispen",
+  icon: MonitorActivity,
+};
+
+const todayDispensationItem: NavItem = {
+  href: "/dispen-hari-ini",
+  label: "Dispen Hari Ini",
+  icon: CalendarCheck2,
+};
+
 const staffSections: NavSection[] = [
   { title: "Ringkasan", items: [dashboardItem] },
+  { title: "Persetujuan", items: approvalItems },
+  { title: "Pemantauan", items: [monitoringItem] },
+  accountSection,
+];
+
+const wakasekSections: NavSection[] = [
+  { title: "Ringkasan", items: [dashboardItem] },
+  { title: "Pemantauan", items: [monitoringItem] },
   { title: "Persetujuan", items: approvalItems },
   accountSection,
 ];
@@ -91,10 +113,16 @@ const navigationByRole: Record<AppRole, NavSection[]> = {
   STAFF_ASRAMA: staffSections,
   STAFF_ASRAMA_TAMBAHAN: staffSections,
   KEPALA_ASRAMA: staffSections,
-  WAKASEK_KESISWAAN: staffSections,
+  WAKASEK_KESISWAAN: wakasekSections,
   GURU: staffSections,
   WAKASEK_AKADEMIK: staffSections,
   KEPALA_SEKOLAH: staffSections,
+  WALI_KELAS: [
+    { title: "Ringkasan", items: [dashboardItem] },
+    { title: "Pemantauan", items: [todayDispensationItem, monitoringItem] },
+    { title: "Persetujuan", items: approvalItems },
+    accountSection,
+  ],
   ADMIN: [
     { title: "Ringkasan", items: [dashboardItem] },
     {
@@ -120,6 +148,7 @@ const navigationByRole: Record<AppRole, NavSection[]> = {
           label: "Indeks Izin",
           icon: ClipboardList,
         },
+        { href: "/monitoring-dispen", label: "Monitoring Dispen", icon: MonitorActivity },
       ],
     },
     accountSection,

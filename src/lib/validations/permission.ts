@@ -52,6 +52,7 @@ export function createPermissionSchema(config: PermissionTypeConfig) {
   return z
     .object({
       typeId: z.string().min(1, "Pilih jenis izin."),
+      mentorId: z.string().min(1, "Pilih Pembina / Matta Pitta yang terlibat."),
       dateMode: z.enum(["single", "range"]),
       purpose: z.string().trim().max(200, "Keterangan maksimal 200 karakter."),
       place: z.string().trim().max(150, "Tempat maksimal 150 karakter."),

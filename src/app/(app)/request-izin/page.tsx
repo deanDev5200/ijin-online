@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default async function RequestPermissionPage() {
   const user = await requireRole("SISWA");
 
-  const [studentUsers, types, settings] = await Promise.all([
+  const [studentUsers, mentorUsers, types, settings] = await Promise.all([
     prisma.user.findMany({
       where: {
         role: "SISWA",
@@ -38,6 +38,28 @@ export default async function RequestPermissionPage() {
         },
       },
     }),
+    prisma.user.findMany({
+      where: {
+        isActive: true,
+        role: { not: "SISWA" },
+        OR: [
+          { role: { in: ["GURU", "STAFF_ASRAMA", "PEMBINA", "STAFF_ASRAMA_TAMBAHAN"] } },
+          { staffProfile: { is: { canBeMentor: true } } },
+          { staffProfile: { is: { position: { is: { name: { equals: "Matta Pitta", mode: "insensitive" } } } } } },
+        ],
+      },
+      orderBy: { fullName: "asc" },
+      select: {
+        id: true,
+        fullName: true,
+        role: true,
+        staffProfile: {
+          select: {
+            position: { select: { name: true } },
+          },
+        },
+      },
+    }),
     getActivePermissionTypes(),
     getPermissionSettings(),
   ]);
@@ -48,6 +70,13 @@ export default async function RequestPermissionPage() {
     nis: student.studentProfile?.nis ?? null,
     kelas: student.studentProfile?.kelas ?? null,
     grha: student.studentProfile?.grha ?? null,
+  }));
+
+  const mentors = mentorUsers.map((mentor) => ({
+    id: mentor.id,
+    fullName: mentor.fullName,
+    role: mentor.role,
+    positionName: mentor.staffProfile?.position?.name ?? null,
   }));
 
   return (
@@ -67,6 +96,7 @@ export default async function RequestPermissionPage() {
           grha: user.grha,
         }}
         students={students}
+        mentors={mentors}
         types={types}
         settings={{
           minLeadDays: settings.minLeadDays,

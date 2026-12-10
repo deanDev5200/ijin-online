@@ -59,9 +59,9 @@ export default async function LoginPage({
 
   return (
     <div
-      className={`${loginFont.className} grid min-h-dvh bg-background antialiased lg:h-screen lg:grid-cols-2 lg:overflow-hidden`}
+      className={`${loginFont.className} grid min-h-dvh bg-background antialiased lg:h-dvh lg:grid-cols-2 lg:overflow-hidden lg:overscroll-none`}
     >
-      <aside className="login-hero relative hidden overflow-hidden p-7 text-blue-50 lg:flex lg:flex-col lg:justify-between xl:px-12 xl:py-8">
+      <aside className="login-hero relative hidden gap-[clamp(0.5rem,2vh,1.25rem)] overflow-hidden px-7 py-[clamp(1rem,3vh,2rem)] text-blue-50 lg:flex lg:flex-col lg:justify-between xl:px-12">
         <div className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-sky-300/30 blur-[100px]" />
         <div className="pointer-events-none absolute -right-32 -bottom-32 size-[30rem] rounded-full bg-indigo-300/25 blur-[110px]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,0.16),transparent_45%)]" />
@@ -82,50 +82,47 @@ export default async function LoginPage({
           aria-hidden="true"
         />
 
-        <div className="relative flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/95 shadow-lg shadow-blue-900/15 backdrop-blur-md">
-            <EdispenLogo variant="mono" className="size-9 text-blue-600" />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-blue-50/85 uppercase">
-              {schoolName}
-            </p>
-            <p className="text-lg font-bold text-white drop-shadow-sm">
-              {appName}
-            </p>
-          </div>
+        <div className="relative flex flex-col items-start gap-2">
+          <EdispenLogo
+            variant="full"
+            priority
+            className="h-[clamp(3.5rem,11vh,8rem)] w-auto drop-shadow-[0_16px_32px_rgba(8,24,40,0.55)]"
+          />
+          <p className="text-xs font-semibold tracking-[0.2em] text-blue-50/85 uppercase">
+            {schoolName}
+          </p>
         </div>
 
-        <div className="relative max-w-xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-xs font-semibold text-blue-100 shadow-lg shadow-blue-950/10 backdrop-blur-xl">
+        <div className="relative max-w-xl space-y-4 [@media(max-height:820px)]:space-y-3 [@media(max-height:640px)]:space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3.5 py-1.5 text-[13px] font-semibold text-blue-100 shadow-lg shadow-blue-950/10 backdrop-blur-xl [@media(max-height:640px)]:gap-1.5 [@media(max-height:640px)]:px-3 [@media(max-height:640px)]:py-1 [@media(max-height:640px)]:text-[11px]">
             <ShieldCheck className="size-3.5" />
             Sistem Perizinan &amp; Dispensasi Digital
           </div>
 
-          <div className="space-y-2.5">
-            <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance text-white xl:text-4xl">
+          <div className="space-y-2.5 [@media(max-height:640px)]:space-y-1.5">
+            <h1 className="text-[clamp(1.65rem,2.8vh_+_0.95rem,2.5rem)] leading-[1.15] font-bold tracking-tight text-balance text-white">
               Proses dispensasi lebih cepat, transparan, dan rapi.
             </h1>
-            <p className="max-w-lg text-sm leading-relaxed text-blue-100/90">
+            <p className="max-w-lg text-[15px] leading-relaxed text-blue-100/90 [@media(max-height:680px)]:text-[13px]">
               Ajukan dispensasi kegiatan, pantau persetujuan, dan simpan riwayat
               izin dalam satu tempat.
             </p>
           </div>
 
-          <ul className="space-y-2.5">
+          <ul className="space-y-3 [@media(max-height:820px)]:space-y-2 [@media(max-height:640px)]:space-y-1.5">
             {features.map((feature) => (
               <li
                 key={feature.title}
-                className="flex gap-3 rounded-xl border border-white/15 bg-white/10 p-2.5 shadow-lg shadow-blue-950/10 backdrop-blur-xl transition-colors duration-200 hover:bg-white/15"
+                className="flex gap-3 rounded-xl border border-white/15 bg-white/10 p-3 shadow-lg shadow-blue-950/10 backdrop-blur-xl transition-colors duration-200 hover:bg-white/15 [@media(max-height:820px)]:p-2.5 [@media(max-height:640px)]:gap-2.5 [@media(max-height:640px)]:p-2"
               >
-                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20">
-                  <feature.icon className="size-4 text-blue-50" />
+                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20 [@media(max-height:820px)]:size-8 [@media(max-height:640px)]:size-7">
+                  <feature.icon className="size-[18px] text-blue-50 [@media(max-height:820px)]:size-4 [@media(max-height:640px)]:size-3.5" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-[15px] font-semibold text-white [@media(max-height:820px)]:text-sm [@media(max-height:640px)]:text-[13px] [@media(max-height:640px)]:leading-snug">
                     {feature.title}
                   </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-blue-100/75">
+                  <p className="mt-1 text-[13px] leading-relaxed text-blue-100/75 [@media(max-height:820px)]:text-xs [@media(max-height:640px)]:text-[11px] [@media(max-height:640px)]:mt-0.5">
                     {feature.description}
                   </p>
                 </div>
@@ -134,12 +131,12 @@ export default async function LoginPage({
           </ul>
         </div>
 
-        <p className="relative text-xs text-blue-200/70">
+        <p className="relative text-[13px] text-blue-200/70">
           © {new Date().getFullYear()} {appName} · Dikembangkan oleh Dhika Sumarta
         </p>
       </aside>
 
-      <main className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-linear-to-br from-blue-600 via-blue-500 to-sky-400 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:min-h-0 lg:items-center lg:justify-center lg:bg-white lg:bg-none lg:px-8 lg:py-4">
+      <main className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-linear-to-br from-blue-600 via-blue-500 to-sky-400 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:min-h-0 lg:items-center lg:justify-center lg:overflow-y-hidden lg:overscroll-none lg:bg-white lg:bg-none lg:px-8 lg:py-4">
         <div
           className="pointer-events-none absolute -top-24 -left-24 size-80 rounded-full bg-sky-300/30 blur-3xl lg:hidden"
           aria-hidden="true"
@@ -161,19 +158,16 @@ export default async function LoginPage({
         <div className="pointer-events-none absolute -bottom-32 -left-24 hidden size-96 rounded-full bg-indigo-300/20 blur-3xl lg:block" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-linear-to-t from-white/45 via-white/10 to-transparent lg:block" />
 
-        <div className="login-content relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-6 lg:flex-none lg:py-0">
-          <div className="mb-7 flex items-center gap-3 lg:hidden">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/95 shadow-lg shadow-blue-900/15 backdrop-blur-md">
-              <EdispenLogo variant="mono" className="size-9 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.18em] text-blue-50/85 uppercase">
-                {schoolName}
-              </p>
-              <p className="text-lg font-bold text-white drop-shadow-sm">
-                {appName}
-              </p>
-            </div>
+        <div className="login-content relative mx-auto flex w-full max-w-md flex-1 flex-col justify-start py-6 lg:flex-none lg:justify-center lg:py-0">
+          <div className="mb-7 flex flex-col items-start gap-1.5 lg:hidden">
+            <EdispenLogo
+              variant="full"
+              priority
+              className="h-24 w-auto drop-shadow-[0_10px_24px_rgba(8,24,40,0.45)]"
+            />
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-blue-50/85 uppercase">
+              {schoolName}
+            </p>
           </div>
 
           <div className="mb-5 space-y-2">

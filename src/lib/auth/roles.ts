@@ -8,6 +8,7 @@ export const APP_ROLES = [
   "GURU",
   "WAKASEK_AKADEMIK",
   "KEPALA_SEKOLAH",
+  "WALI_KELAS",
   "ADMIN",
 ] as const;
 
@@ -22,6 +23,7 @@ export const STAFF_ROLES = [
   "GURU",
   "WAKASEK_AKADEMIK",
   "KEPALA_SEKOLAH",
+  "WALI_KELAS",
 ] as const satisfies readonly AppRole[];
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -36,6 +38,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   GURU: "Guru",
   WAKASEK_AKADEMIK: "Wakasek Akademik",
   KEPALA_SEKOLAH: "Kepala Sekolah",
+  WALI_KELAS: "Wali Kelas",
   ADMIN: "Administrator",
 };
 
@@ -49,6 +52,7 @@ export const ROLE_DESCRIPTIONS: Record<AppRole, string> = {
   GURU: "Tenaga pendidik di lingkungan sekolah",
   WAKASEK_AKADEMIK: "Tenaga pendidik bidang akademik",
   KEPALA_SEKOLAH: "Pimpinan sekolah",
+  WALI_KELAS: "Memantau dispen siswa kelas pada hari berjalan",
   ADMIN: "Mengelola akun dan pengaturan perizinan",
 };
 

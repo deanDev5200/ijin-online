@@ -14,6 +14,7 @@ export const ACCOUNT_ROLES = [
   "GURU",
   "WAKASEK_AKADEMIK",
   "KEPALA_SEKOLAH",
+  "WALI_KELAS",
   "ADMIN",
 ] as const;
 
@@ -27,6 +28,7 @@ export const MANAGEABLE_ROLES = [
   "GURU",
   "WAKASEK_AKADEMIK",
   "KEPALA_SEKOLAH",
+  "WALI_KELAS",
 ] as const;
 
 export type ManageableRole = (typeof MANAGEABLE_ROLES)[number];

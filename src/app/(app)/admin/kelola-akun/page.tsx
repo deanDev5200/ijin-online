@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 
 import { AccountImportForm } from "./import-form";
 import { StaffAccountImportForm } from "./staff-import-form";
+import { PositionManager } from "./position-manager";
 
 export const metadata: Metadata = {
   title: "Kelola Akun",
@@ -88,10 +89,14 @@ export default async function ManageAccountsPage({
 
   const where = buildAccountWhere(filters);
 
-  const [total, activeCount, inactiveCount] = await Promise.all([
+  const staffPositionDelegate = (prisma as unknown as { staffPosition?: { findMany: (args: unknown) => Promise<{ id: string; name: string; isActive: boolean }[]> } }).staffPosition;
+  const [total, activeCount, inactiveCount, positions] = await Promise.all([
     prisma.user.count({ where }),
     prisma.user.count({ where: { ...where, isActive: true } }),
     prisma.user.count({ where: { ...where, isActive: false } }),
+    staffPositionDelegate
+      ? staffPositionDelegate.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, isActive: true } })
+      : Promise.resolve([]),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -296,6 +301,24 @@ export default async function ManageAccountsPage({
             ditimpa.
           </p>
           <StaffAccountImportForm />
+        </div>
+      </details>
+
+      <details className="group rounded-xl bg-card ring-1 ring-blue-300/60 transition-shadow hover:shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
+            <ShieldCheck className="size-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Kelola jabatan</p>
+            <p className="text-xs text-muted-foreground">
+              Atur dan tambahkan jabatan (Wakasek Akademik, Wakasek Kesiswaan, Matta Pitta, Wali Kelas, Guru Pegawai, dll).
+            </p>
+          </div>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+        </summary>
+        <div className="border-t px-4 py-4">
+          <PositionManager positions={positions} />
         </div>
       </details>
 

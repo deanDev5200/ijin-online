@@ -95,6 +95,7 @@ export async function createPermissionRequestAction(
 
   const values: PermissionRequestFormValues = {
     typeId: type.id,
+    mentorId: getFormValue(formData, "mentorId"),
     purpose: hasField(config, "purpose")
       ? getFormValue(formData, "purpose")
       : `Pengajuan ${type.name}`,
@@ -137,6 +138,31 @@ export async function createPermissionRequestAction(
   const data = parsed.data;
   const settings = await getPermissionSettings();
   const earliestStart = addDaysToDateOnly(today, settings.minLeadDays);
+
+  const mentor = await prisma.user.findFirst({
+    where: {
+      id: data.mentorId,
+      isActive: true,
+      role: { not: "SISWA" },
+      OR: [
+        { role: { in: ["GURU", "STAFF_ASRAMA", "PEMBINA", "STAFF_ASRAMA_TAMBAHAN"] } },
+        { staffProfile: { is: { canBeMentor: true } } },
+        { staffProfile: { is: { position: { is: { name: { equals: "Matta Pitta", mode: "insensitive" } } } } } },
+      ],
+    },
+    select: { id: true, fullName: true },
+  });
+
+  if (!mentor) {
+    return {
+      status: "error",
+      message: "Pembina / Matta Pitta yang dipilih tidak valid.",
+      fieldErrors: {
+        mentorId: ["Pilih Pembina / Matta Pitta yang aktif dan terdaftar."],
+      },
+      values,
+    };
+  }
 
   if (data.startDate < earliestStart) {
     return {
@@ -209,7 +235,7 @@ export async function createPermissionRequestAction(
       data: {
         typeId: type.id,
         requesterId: user.id,
-        mentorId: null,
+        mentorId: mentor.id,
         purpose: data.purpose,
         place: data.place,
         startDate,
@@ -262,10 +288,20 @@ export async function createPermissionRequestAction(
           message: `${user.fullName} mengajukan ${type.name.toLowerCase()} untuk "${data.purpose}" pada ${dateLabel}. Mohon tinjau pengajuan ini.`,
           requestId: created.id,
         })),
+      ...(mentor.id !== user.id && !approverIds.includes(mentor.id)
+        ? [
+            {
+              userId: mentor.id,
+              title: "Anda dipilih sebagai Pembina/Matta Pitta",
+              message: `${user.fullName} memilih Anda sebagai Pembina/Matta Pitta pada pengajuan "${data.purpose}" (${dateLabel}).`,
+              requestId: created.id,
+            },
+          ]
+        : []),
       {
         userId: user.id,
         title: "Pengajuan izin terkirim",
-        message: `Pengajuan "${data.purpose}" berhasil dikirim dan menunggu keputusan dari ${approverLabel}.`,
+        message: `Pengajuan "${data.purpose}" berhasil dikirim dan menunggu keputusan dari ${approverLabel}. Pembina/Matta Pitta: ${mentor.fullName}.`,
         requestId: created.id,
       },
       ...students

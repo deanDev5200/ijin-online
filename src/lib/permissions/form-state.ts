@@ -2,6 +2,7 @@ import type { DepositItem } from "./deposit-items";
 
 export type PermissionRequestFormValues = {
   typeId: string;
+  mentorId: string;
   purpose: string;
   place: string;
   dateMode: "single" | "range";

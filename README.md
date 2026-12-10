@@ -138,6 +138,16 @@ Roles are `SISWA`, `PEMBINA`, `STAFF_ASRAMA`, `KEPALA_ASRAMA`,
 - Creation, decision, and cancellation create notifications for the students
   and the configured approvers, using the label captured on the approval row.
 
+## Wakasek monitoring
+
+Wakasek Kesiswaan (`WAKASEK_KESISWAAN`) gets an extra **Pemantauan → Monitoring
+Dispen** page. It pulls every approved or expired request that ended within the
+last seven days and groups the affected students by phase: **Sedang Dispen**
+(active), **Akan Dispen** (approved but not started), and **Sudah Selesai**
+(ended in the last week). Each card shows the student's identity, the start and
+end date/time in WITA, a live countdown, and a progress bar while the
+dispensation is running.
+
 ## Admin pages
 
 Administrators (`ADMIN`) manage the system through these pages:
