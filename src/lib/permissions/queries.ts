@@ -12,6 +12,7 @@ export const permissionRequestDetailSelect = {
       name: true,
       description: true,
       approvalRoles: true,
+      mentorRole: true,
       requiredFields: true,
       fieldLabels: true,
       approvalLabels: true,

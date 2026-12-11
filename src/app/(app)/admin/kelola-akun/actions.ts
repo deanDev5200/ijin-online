@@ -8,7 +8,6 @@ import type {
   AccountActionState,
   ImportAccountsState,
 } from "@/lib/accounts/form-state";
-import type { ActionState } from "@/lib/form-state";
 import {
   parseStaffImportWorkbook,
   parseStudentImportWorkbook,
@@ -28,6 +27,10 @@ import { requireRole } from "@/lib/auth/guards";
 import { hashPassword } from "@/lib/auth/password";
 import { isStaffRole } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
+import {
+  defaultPositionsForRole,
+  parseStaffPositions,
+} from "@/lib/permissions/positions";
 import {
   accountIdSchema,
   createAccountSchema,
@@ -61,6 +64,7 @@ function accountValues(formData: FormData) {
     grha: getFormValue(formData, "grha"),
     kelas: getFormValue(formData, "kelas"),
     nip: getFormValue(formData, "nip"),
+    positions: formData.getAll("positions").map((value) => String(value)),
   };
 }
 
@@ -83,6 +87,7 @@ export async function createAccountAction(
   }
 
   const data = parsed.data;
+  const positions = parseStaffPositions(values.positions ?? []);
   const existingProfile =
     data.role === "SISWA"
       ? await prisma.studentProfile.findUnique({
@@ -158,6 +163,12 @@ export async function createAccountAction(
                 },
               }
             : undefined,
+        positions:
+          data.role !== "SISWA" && positions.length > 0
+            ? {
+                create: positions.map((position) => ({ position })),
+              }
+            : undefined,
       },
     });
   } catch (error) {
@@ -207,6 +218,7 @@ export async function updateAccountAction(
   }
 
   const data = parsed.data;
+  const positions = parseStaffPositions(values.positions ?? []);
   const account = await prisma.user.findUnique({
     where: { id: data.accountId },
     select: {
@@ -325,6 +337,17 @@ export async function updateAccountAction(
             canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(account.role),
           },
         });
+
+        await tx.staffPosition.deleteMany({ where: { userId: account.id } });
+
+        if (positions.length > 0) {
+          await tx.staffPosition.createMany({
+            data: positions.map((position) => ({
+              userId: account.id,
+              position,
+            })),
+          });
+        }
       }
     });
   } catch (error) {
@@ -862,6 +885,12 @@ export async function importStaffAccountsAction(
                     canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(row.role),
                   },
                 },
+                positions: (() => {
+                  const defaults = defaultPositionsForRole(row.role);
+                  return defaults.length > 0
+                    ? { create: defaults.map((position) => ({ position })) }
+                    : undefined;
+                })(),
               },
             });
           }
@@ -929,44 +958,3 @@ export async function importStaffAccountsAction(
   };
 }
 
-
-export async function createStaffPositionAction(
-  _previousState: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  await requireRole("ADMIN");
-
-  const name = getFormValue(formData, "name").trim().replace(/s+/g, " ");
-  if (name.length < 2 || name.length > 60) {
-    return { status: "error", message: "Nama jabatan harus 2-60 karakter." };
-  }
-
-  const staffPosition = (prisma as unknown as { staffPosition?: { create: (args: unknown) => Promise<unknown> } }).staffPosition;
-  if (!staffPosition) {
-    return { status: "error", message: "Model jabatan belum siap. Restart server setelah prisma generate/migrate." };
-  }
-
-  try {
-    await staffPosition.create({ data: { name } });
-  } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      return { status: "error", message: "Nama jabatan sudah ada." };
-    }
-    console.error(error);
-    return { status: "error", message: "Gagal menambah jabatan." };
-  }
-
-  revalidatePath("/admin/kelola-akun");
-  return { status: "success", message: `Jabatan "${name}" berhasil ditambahkan.` };
-}
-
-export async function toggleStaffPositionAction(formData: FormData): Promise<void> {
-  await requireRole("ADMIN");
-  const id = getFormValue(formData, "positionId");
-  const active = getFormValue(formData, "isActive") === "true";
-  if (!id) return;
-  const staffPosition = (prisma as unknown as { staffPosition?: { update: (args: unknown) => Promise<unknown> } }).staffPosition;
-  if (!staffPosition) return;
-  await staffPosition.update({ where: { id }, data: { isActive: active } }).catch(() => undefined);
-  revalidatePath("/admin/kelola-akun");
-}

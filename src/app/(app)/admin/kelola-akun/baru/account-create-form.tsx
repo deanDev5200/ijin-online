@@ -33,6 +33,12 @@ import {
   INITIAL_PASSWORD,
 } from "@/lib/accounts/username";
 import { cn } from "@/lib/utils";
+import {
+  STAFF_POSITION_DESCRIPTIONS,
+  STAFF_POSITION_LABELS,
+  STAFF_POSITIONS,
+  defaultPositionsForRole,
+} from "@/lib/permissions/positions";
 
 import { createAccountAction } from "../actions";
 
@@ -84,6 +90,17 @@ export function AccountCreateForm() {
     state.values?.role && state.values.role !== "SISWA"
       ? state.values.role
       : "PEMBINA";
+  const [positions, setPositions] = useState<string[]>(() =>
+    state.values?.positions ?? defaultPositionsForRole(staffRole),
+  );
+
+  function togglePosition(position: string) {
+    setPositions((current) =>
+      current.includes(position)
+        ? current.filter((item) => item !== position)
+        : [...current, position],
+    );
+  }
 
   return (
     <form action={formAction} className="space-y-6" noValidate>
@@ -159,6 +176,9 @@ export function AccountCreateForm() {
                 id="role"
                 name="role"
                 defaultValue={staffRole}
+                onChange={(event) =>
+                  setPositions(defaultPositionsForRole(event.target.value))
+                }
                 className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
               >
                 <option value="PEMBINA">Pembina / Pendamping</option>
@@ -268,18 +288,54 @@ export function AccountCreateForm() {
               </div>
             </div>
           ) : (
-            <div className="space-y-2 sm:max-w-sm">
-              <Label htmlFor="nip">NIP</Label>
-              <Input
-                id="nip"
-                name="nip"
-                defaultValue={state.values?.nip ?? ""}
-                placeholder="cth. 198501012010012001"
-                required
-                aria-invalid={Boolean(errors?.nip?.[0])}
-                className="h-10"
-              />
-              <FieldError message={errors?.nip?.[0]} />
+            <div className="space-y-4">
+              <div className="space-y-2 sm:max-w-sm">
+                <Label htmlFor="nip">NIP</Label>
+                <Input
+                  id="nip"
+                  name="nip"
+                  defaultValue={state.values?.nip ?? ""}
+                  placeholder="cth. 198501012010012001"
+                  required
+                  aria-invalid={Boolean(errors?.nip?.[0])}
+                  className="h-10"
+                />
+                <FieldError message={errors?.nip?.[0]} />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Jabatan</Label>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Jabatan bersifat opsional — boleh tidak memilih, satu, atau
+                  lebih dari satu. Admin menentukan jabatan yang dipegang akun
+                  ini.
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {STAFF_POSITIONS.map((position) => (
+                    <label
+                      key={position}
+                      className="flex cursor-pointer items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5"
+                    >
+                      <input
+                        type="checkbox"
+                        name="positions"
+                        value={position}
+                        checked={positions.includes(position)}
+                        onChange={() => togglePosition(position)}
+                        className="mt-0.5 size-4 shrink-0 accent-primary"
+                      />
+                      <span className="space-y-0.5">
+                        <span className="block text-sm font-medium">
+                          {STAFF_POSITION_LABELS[position]}
+                        </span>
+                        <span className="block text-xs leading-relaxed text-muted-foreground">
+                          {STAFF_POSITION_DESCRIPTIONS[position]}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </CardContent>

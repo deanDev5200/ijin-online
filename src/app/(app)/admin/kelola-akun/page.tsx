@@ -36,11 +36,11 @@ import {
 import { requireRole } from "@/lib/auth/guards";
 import { APP_ROLES, ROLE_LABELS } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
+import { STAFF_POSITION_LABELS } from "@/lib/permissions/positions";
 import { cn } from "@/lib/utils";
 
 import { AccountImportForm } from "./import-form";
 import { StaffAccountImportForm } from "./staff-import-form";
-import { PositionManager } from "./position-manager";
 
 export const metadata: Metadata = {
   title: "Kelola Akun",
@@ -89,14 +89,10 @@ export default async function ManageAccountsPage({
 
   const where = buildAccountWhere(filters);
 
-  const staffPositionDelegate = (prisma as unknown as { staffPosition?: { findMany: (args: unknown) => Promise<{ id: string; name: string; isActive: boolean }[]> } }).staffPosition;
-  const [total, activeCount, inactiveCount, positions] = await Promise.all([
+  const [total, activeCount, inactiveCount] = await Promise.all([
     prisma.user.count({ where }),
     prisma.user.count({ where: { ...where, isActive: true } }),
     prisma.user.count({ where: { ...where, isActive: false } }),
-    staffPositionDelegate
-      ? staffPositionDelegate.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, isActive: true } })
-      : Promise.resolve([]),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -128,6 +124,11 @@ export default async function ManageAccountsPage({
         select: {
           nip: true,
           canBeMentor: true,
+        },
+      },
+      positions: {
+        select: {
+          position: true,
         },
       },
     },
@@ -304,24 +305,6 @@ export default async function ManageAccountsPage({
         </div>
       </details>
 
-      <details className="group rounded-xl bg-card ring-1 ring-blue-300/60 transition-shadow hover:shadow-sm">
-        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
-            <ShieldCheck className="size-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">Kelola jabatan</p>
-            <p className="text-xs text-muted-foreground">
-              Atur dan tambahkan jabatan (Wakasek Akademik, Wakasek Kesiswaan, Matta Pitta, Wali Kelas, Guru Pegawai, dll).
-            </p>
-          </div>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
-        </summary>
-        <div className="border-t px-4 py-4">
-          <PositionManager positions={positions} />
-        </div>
-      </details>
-
       <Card>
         <CardHeader className="grid-cols-[auto_1fr] items-start gap-3 border-b">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
@@ -494,6 +477,15 @@ export default async function ManageAccountsPage({
                     <Badge variant="secondary" className="text-[10px]">
                       {ROLE_LABELS[account.role]}
                     </Badge>
+                    {account.positions.map((entry) => (
+                      <Badge
+                        key={entry.position}
+                        variant="outline"
+                        className="text-[10px]"
+                      >
+                        {STAFF_POSITION_LABELS[entry.position]}
+                      </Badge>
+                    ))}
                     <Badge
                       variant="outline"
                       className={cn(

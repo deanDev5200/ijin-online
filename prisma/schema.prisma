@@ -21,6 +21,21 @@ enum Role {
   WALI_KELAS
 }
 
+enum MentorRole {
+  PEMBINA
+  MATTA_PITTA
+}
+
+/// Jabatan tenaga kependidikan yang ditentukan admin. Satu akun dapat
+/// memegang lebih dari satu jabatan.
+enum Position {
+  WAKASEK_AKADEMIK
+  WAKASEK_KESISWAAN
+  MATTA_PITTA
+  KEPALA_ASRAMA
+  STAF_ASRAMA
+}
+
 enum RequestStatus {
   PENDING_MENTOR
   PENDING_DORM_STAFF
@@ -54,6 +69,7 @@ model User {
 
   studentProfile     StudentProfile?
   staffProfile       StaffProfile?
+  positions          StaffPosition[]
   requestedRequests  PermissionRequest[]       @relation("RequestRequester")
   mentoredRequests   PermissionRequest[]       @relation("RequestMentor")
   approvals          Approval[]
@@ -76,28 +92,21 @@ model StudentProfile {
 }
 
 model StaffProfile {
-  userId      String   @id
-  nip         String?  @unique
-  canBeMentor Boolean  @default(true)
-  positionId  String?
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  position    StaffPosition? @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  userId      String  @id
+  nip         String? @unique
+  canBeMentor Boolean @default(true)
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([canBeMentor])
-  @@index([positionId])
 }
 
 model StaffPosition {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  isActive  Boolean  @default(true)
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userId   String
+  position Position
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  staff StaffProfile[]
-
-  @@index([isActive, sortOrder])
+  @@id([userId, position])
+  @@index([position])
 }
 
 model PermissionType {
@@ -106,7 +115,8 @@ model PermissionType {
   description    String?
   isActive       Boolean  @default(true)
   sortOrder      Int      @default(0)
-  approvalRoles  String   @default("[\"PEMBINA\",\"STAFF_ASRAMA\"]")
+  approvalRoles  String   @default("[\"STAFF_ASRAMA_TAMBAHAN\",\"KEPALA_ASRAMA\",\"WAKASEK_AKADEMIK\"]")
+  mentorRole     MentorRole @default(PEMBINA)
   requiredFields String   @default("[\"purpose\",\"startDate\",\"time\"]")
   fieldLabels    String?
   approvalLabels String?

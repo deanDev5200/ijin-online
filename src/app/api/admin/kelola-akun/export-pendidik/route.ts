@@ -30,6 +30,11 @@ export async function GET() {
           nip: true,
         },
       },
+      positions: {
+        select: {
+          position: true,
+        },
+      },
     },
   });
 

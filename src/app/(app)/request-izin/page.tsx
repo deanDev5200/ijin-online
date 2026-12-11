@@ -41,22 +41,15 @@ export default async function RequestPermissionPage() {
     prisma.user.findMany({
       where: {
         isActive: true,
-        role: { not: "SISWA" },
-        OR: [
-          { role: { in: ["GURU", "STAFF_ASRAMA", "PEMBINA", "STAFF_ASRAMA_TAMBAHAN"] } },
-          { staffProfile: { is: { canBeMentor: true } } },
-          { staffProfile: { is: { position: { is: { name: { equals: "Matta Pitta", mode: "insensitive" } } } } } },
-        ],
+        role: { notIn: ["SISWA", "ADMIN"] },
       },
       orderBy: { fullName: "asc" },
       select: {
         id: true,
         fullName: true,
         role: true,
-        staffProfile: {
-          select: {
-            position: { select: { name: true } },
-          },
+        positions: {
+          select: { position: true },
         },
       },
     }),
@@ -76,7 +69,7 @@ export default async function RequestPermissionPage() {
     id: mentor.id,
     fullName: mentor.fullName,
     role: mentor.role,
-    positionName: mentor.staffProfile?.position?.name ?? null,
+    positions: mentor.positions.map((entry) => entry.position),
   }));
 
   return (

@@ -18,7 +18,6 @@ import {
   approvalLabel,
   getPermissionTypeConfig,
   hasField,
-  pendingStatusForRole,
   requiresSingleStudent,
 } from "@/lib/permissions/config";
 import {
@@ -29,10 +28,7 @@ import {
   type PermissionRequestFormState,
   type PermissionRequestFormValues,
 } from "@/lib/permissions/form-state";
-import {
-  createRequestNotifications,
-  getActiveUserIdsByRole,
-} from "@/lib/permissions/notifications";
+import { createRequestNotifications } from "@/lib/permissions/notifications";
 import { getPermissionSettings } from "@/lib/permissions/settings";
 import { createPermissionSchema } from "@/lib/validations/permission";
 
@@ -63,6 +59,7 @@ export async function createPermissionRequestAction(
       id: true,
       name: true,
       approvalRoles: true,
+      mentorRole: true,
       requiredFields: true,
       fieldLabels: true,
       approvalLabels: true,
@@ -143,22 +140,27 @@ export async function createPermissionRequestAction(
     where: {
       id: data.mentorId,
       isActive: true,
-      role: { not: "SISWA" },
-      OR: [
-        { role: { in: ["GURU", "STAFF_ASRAMA", "PEMBINA", "STAFF_ASRAMA_TAMBAHAN"] } },
-        { staffProfile: { is: { canBeMentor: true } } },
-        { staffProfile: { is: { position: { is: { name: { equals: "Matta Pitta", mode: "insensitive" } } } } } },
-      ],
+      role: { notIn: ["SISWA", "ADMIN"] },
+      ...(config.mentorRole === "MATTA_PITTA"
+        ? { positions: { some: { position: "MATTA_PITTA" } } }
+        : {}),
     },
-    select: { id: true, fullName: true },
+    select: {
+      id: true,
+      fullName: true,
+      role: true,
+    },
   });
+
+  const mentorLabel =
+    config.mentorRole === "MATTA_PITTA" ? "Matta Pitta" : "Pembina";
 
   if (!mentor) {
     return {
       status: "error",
-      message: "Pembina / Matta Pitta yang dipilih tidak valid.",
+      message: `${mentorLabel} yang dipilih tidak valid.`,
       fieldErrors: {
-        mentorId: ["Pilih Pembina / Matta Pitta yang aktif dan terdaftar."],
+        mentorId: [`Pilih ${mentorLabel} yang aktif dan terdaftar.`],
       },
       values,
     };
@@ -225,10 +227,20 @@ export async function createPermissionRequestAction(
   const storedEndTime = hasField(config, "returnTime")
     ? data.returnTime
     : data.endTime;
-  const primaryRole = config.approvalRoles[0];
-  const initialStatus = primaryRole
-    ? pendingStatusForRole(primaryRole) ?? "PENDING_MENTOR"
-    : "PENDING_MENTOR";
+  // Urutan persetujuan selalu dimulai dari Pembina/Matta Pitta yang dipilih,
+  // lalu Staf Asrama, Kepala Asrama, dan terakhir Wakasek.
+  const approvalSteps = [
+    {
+      role: "PEMBINA" as const,
+      label: mentorLabel,
+      approverId: mentor.id,
+    },
+    ...config.approvalRoles.map((role) => ({
+      role,
+      label: approvalLabel(config, role),
+      approverId: null,
+    })),
+  ];
 
   const request = await prisma.$transaction(async (tx) => {
     const created = await tx.permissionRequest.create({
@@ -248,7 +260,7 @@ export async function createPermissionRequestAction(
         depositItems: hasField(config, "depositItems")
           ? serializeDepositItems(data.depositItems)
           : null,
-        status: initialStatus,
+        status: "PENDING_MENTOR",
         students: {
           create: data.studentIds.map((studentId) => ({
             studentId,
@@ -256,11 +268,11 @@ export async function createPermissionRequestAction(
           })),
         },
         approvals: {
-          create: config.approvalRoles.map((role, index) => ({
+          create: approvalSteps.map((step, index) => ({
             step: index + 1,
-            role,
-            label: approvalLabel(config, role),
-            approverId: null,
+            role: step.role,
+            label: step.label,
+            approverId: step.approverId,
             status: "PENDING",
           })),
         },
@@ -270,30 +282,13 @@ export async function createPermissionRequestAction(
       },
     });
 
-    const approverLabel =
-      config.approvalRoles
-        .map((role) => approvalLabel(config, role))
-        .join(", ") || "penyetuju";
-    const approverRoleLists = await Promise.all(
-      config.approvalRoles.map((role) => getActiveUserIdsByRole(tx, role)),
-    );
-    const approverIds = [...new Set(approverRoleLists.flat())];
-
     await createRequestNotifications(tx, [
-      ...approverIds
-        .filter((userId) => userId !== user.id)
-        .map((userId) => ({
-          userId,
-          title: "Permintaan izin baru",
-          message: `${user.fullName} mengajukan ${type.name.toLowerCase()} untuk "${data.purpose}" pada ${dateLabel}. Mohon tinjau pengajuan ini.`,
-          requestId: created.id,
-        })),
-      ...(mentor.id !== user.id && !approverIds.includes(mentor.id)
+      ...(mentor.id !== user.id
         ? [
             {
               userId: mentor.id,
-              title: "Anda dipilih sebagai Pembina/Matta Pitta",
-              message: `${user.fullName} memilih Anda sebagai Pembina/Matta Pitta pada pengajuan "${data.purpose}" (${dateLabel}).`,
+              title: `Anda dipilih sebagai ${mentorLabel}`,
+              message: `${user.fullName} memilih Anda sebagai ${mentorLabel} pada pengajuan "${data.purpose}" (${dateLabel}). Mohon berikan keputusan persetujuan.`,
               requestId: created.id,
             },
           ]
@@ -301,7 +296,7 @@ export async function createPermissionRequestAction(
       {
         userId: user.id,
         title: "Pengajuan izin terkirim",
-        message: `Pengajuan "${data.purpose}" berhasil dikirim dan menunggu keputusan dari ${approverLabel}. Pembina/Matta Pitta: ${mentor.fullName}.`,
+        message: `Pengajuan "${data.purpose}" berhasil dikirim dan menunggu keputusan dari ${mentorLabel} ${mentor.fullName}.`,
         requestId: created.id,
       },
       ...students

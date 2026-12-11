@@ -10,7 +10,10 @@ import { requireRole } from "@/lib/auth/guards";
 import { approvalLabelForRole } from "@/lib/permissions/config";
 import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { findPermissionRequestDetail } from "@/lib/permissions/queries";
-import { isPendingStatus } from "@/lib/permissions/status";
+import {
+  getCurrentApproval,
+  isPendingStatus,
+} from "@/lib/permissions/status";
 
 import { CancelRequestCard } from "./cancel-request-card";
 import { DeleteRequestCard } from "./delete-request-card";
@@ -51,13 +54,10 @@ export default async function StudentRequestDetailPage({
   const canDelete =
     request.requesterId === user.id && !isPendingStatus(request.status);
 
-  const pendingApproverLabels = request.approvals
-    .filter((approval) => approval.status === "PENDING")
-    .map((approval) => approvalLabelForRole(approval.role));
-  const approverLabel =
-    pendingApproverLabels.length > 0
-      ? pendingApproverLabels.join(", ")
-      : "penyetuju izin";
+  const currentApproval = getCurrentApproval(request);
+  const approverLabel = currentApproval
+    ? currentApproval.label || approvalLabelForRole(currentApproval.role)
+    : "penyetuju izin";
 
   return (
     <div className="space-y-6">

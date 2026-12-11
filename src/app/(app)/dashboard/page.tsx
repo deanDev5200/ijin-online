@@ -36,7 +36,7 @@ import type { SessionUser } from "@/lib/auth/user-types";
 import { prisma } from "@/lib/db";
 import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { getActivePermissionTypes } from "@/lib/permissions/settings";
-import { PENDING_STATUSES } from "@/lib/permissions/status";
+import { PENDING_STATUSES, actionableRequestScopes } from "@/lib/permissions/status";
 import { getDatabaseNow } from "@/lib/permissions/time";
 import { cn } from "@/lib/utils";
 
@@ -160,13 +160,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
   }
 
   const pendingScope = {
-    status: { in: [...PENDING_STATUSES] },
-    approvals: {
-      some: {
-        role: user.role,
-        status: "PENDING" as const,
-      },
-    },
+    OR: actionableRequestScopes(user),
   };
 
   const [total, waiting, approved] = await Promise.all([

@@ -65,6 +65,7 @@ export async function GET(request: Request) {
           select: {
             name: true,
             approvalRoles: true,
+            mentorRole: true,
             requiredFields: true,
             fieldLabels: true,
             approvalLabels: true,
@@ -99,6 +100,7 @@ export async function GET(request: Request) {
             step: true,
             role: true,
             status: true,
+            label: true,
             note: true,
             actedAt: true,
             approver: {
@@ -174,7 +176,8 @@ export async function GET(request: Request) {
     const config = getPermissionTypeConfig(requestItem.type);
     const approvalTrail = requestItem.approvals
       .map((approval) => {
-        const roleLabel = approvalLabelForRole(approval.role);
+        const roleLabel =
+          approval.label || approvalLabelForRole(approval.role);
         const statusLabel = APPROVAL_STATUS_LABELS[approval.status];
         const approver = approval.approver?.fullName ?? "-";
         const actedAt = approval.actedAt

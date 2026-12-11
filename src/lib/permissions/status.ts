@@ -3,12 +3,15 @@ import type {
   RequestStatus,
   Role,
 } from "@/generated/prisma/enums";
+import type { StaffPosition } from "./positions";
 
 import {
   APPROVAL_ROLE_DESCRIPTIONS,
   APPROVAL_ROLE_LABELS,
+  approvalRolesForPositions,
   isApprovalRole,
   pendingStatusForRole,
+  positionForApprovalRole,
   type ApprovalRole,
 } from "./config";
 
@@ -22,10 +25,10 @@ export const PENDING_STATUSES = [
 export type PendingStatus = (typeof PENDING_STATUSES)[number];
 
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
-  PENDING_MENTOR: "Menunggu Penyetuju",
-  PENDING_DORM_STAFF: "Menunggu Penyetuju",
-  PENDING_DORM_HEAD: "Menunggu Penyetuju",
-  PENDING_WAKASEK: "Menunggu Penyetuju",
+  PENDING_MENTOR: "Menunggu Pembina / Matta Pitta",
+  PENDING_DORM_STAFF: "Menunggu Staf Asrama",
+  PENDING_DORM_HEAD: "Menunggu Kepala Asrama",
+  PENDING_WAKASEK: "Menunggu Wakasek",
   APPROVED: "Disetujui",
   REJECTED: "Ditolak",
   CANCELLED: "Dibatalkan",
@@ -61,6 +64,12 @@ export type RequestApprovalLike = {
   approvals: ApprovalRowLike[];
 };
 
+export type ApprovalUser = {
+  id: string;
+  role: Role;
+  positions?: readonly StaffPosition[] | null;
+};
+
 function toApprovalRole(role: Role): ApprovalRole | null {
   return isApprovalRole(role) ? role : null;
 }
@@ -92,6 +101,7 @@ function sortedApprovals(request: RequestApprovalLike): ApprovalRowLike[] {
   return [...request.approvals].sort((a, b) => a.step - b.step);
 }
 
+/** Step yang benar-benar sedang menunggu keputusan (step terendah PENDING). */
 export function getCurrentApproval(
   request: RequestApprovalLike,
 ): ApprovalRowLike | null {
@@ -101,46 +111,134 @@ export function getCurrentApproval(
   );
 }
 
-export function getPendingApprovalForUser(
-  user: { role: Role },
+/** Step PENDING berikutnya setelah step tertentu. */
+export function getNextPendingApproval(
   request: RequestApprovalLike,
+  afterStep: number,
 ): ApprovalRowLike | null {
   return (
     sortedApprovals(request).find(
-      (approval) =>
-        approval.status === "PENDING" &&
-        approval.role === user.role &&
-        getStageFromApproval(approval) !== null,
+      (approval) => approval.status === "PENDING" && approval.step > afterStep,
     ) ?? null
   );
 }
 
 /**
- * Multiple approvers work in parallel. Any active user whose role still has a
- * pending approval row may decide; the first decision wins.
+ * Apakah pengguna boleh memberikan keputusan pada step ini?
+ *
+ * - Step Pembina/Matta Pitta diikat ke satu akun melalui `approverId`.
+ * - Step jabatan dicocokkan dengan daftar jabatan pengguna.
  */
-export function canUserActOnRequest(
-  user: { id: string; role: Role },
-  request: RequestApprovalLike,
+export function userMatchesApproval(
+  user: ApprovalUser,
+  approval: ApprovalRowLike,
 ): boolean {
-  if (!isPendingStatus(request.status)) {
+  if (approval.approverId) {
+    return approval.approverId === user.id;
+  }
+
+  const role = toApprovalRole(approval.role);
+
+  if (!role) {
     return false;
   }
 
-  return request.approvals.some(
-    (approval) =>
-      approval.status === "PENDING" &&
-      approval.role === user.role &&
-      getStageFromApproval(approval) !== null,
-  );
+  const requiredPosition = positionForApprovalRole(role);
+
+  if (!requiredPosition) {
+    return false;
+  }
+
+  // Jabatan yang ditentukan admin adalah sumber kebenaran; peran akun tidak
+  // lagi otomatis memberi hak persetujuan.
+  const positions = user.positions ?? [];
+
+  return approvalRolesForPositions(positions).includes(role);
+}
+
+/** Peran persetujuan yang dapat dijalankan pengguna berdasarkan jabatannya. */
+export function approvalRolesForUser(user: ApprovalUser): ApprovalRole[] {
+  return approvalRolesForPositions(user.positions ?? []);
+}
+
+/**
+ * Filter Prisma untuk antrean persetujuan pengguna.
+ *
+ * `request.status` selalu menunjukkan tahap yang sedang berjalan, sehingga
+ * hanya penyetuju pada tahap itu yang melihat pengajuan di antrean.
+ */
+export function actionableRequestScopes(user: ApprovalUser): Array<{
+  status: RequestStatus;
+  approvals: {
+    some: {
+      status: "PENDING";
+      approverId: string | null;
+      role?: Role;
+    };
+  };
+}> {
+  const scopes: Array<{
+    status: RequestStatus;
+    approvals: {
+      some: {
+        status: "PENDING";
+        approverId: string | null;
+        role?: Role;
+      };
+    };
+  }> = [
+    {
+      status: "PENDING_MENTOR",
+      approvals: {
+        some: { status: "PENDING", approverId: user.id },
+      },
+    },
+  ];
+
+  for (const role of approvalRolesForUser(user)) {
+    const status = pendingStatusForRole(role);
+
+    if (!status) {
+      continue;
+    }
+
+    scopes.push({
+      status,
+      approvals: {
+        some: { status: "PENDING", approverId: null, role },
+      },
+    });
+  }
+
+  return scopes;
+}
+
+/** Hanya step aktif (terendah) yang boleh diputuskan pengguna. */
+export function getPendingApprovalForUser(
+  user: ApprovalUser,
+  request: RequestApprovalLike,
+): ApprovalRowLike | null {
+  const current = getCurrentApproval(request);
+
+  if (!current || !isPendingStatus(request.status)) {
+    return null;
+  }
+
+  return userMatchesApproval(user, current) ? current : null;
+}
+
+export function canUserActOnRequest(
+  user: ApprovalUser,
+  request: RequestApprovalLike,
+): boolean {
+  return getPendingApprovalForUser(user, request) !== null;
 }
 
 export function canUserViewStaffRequest(
-  user: { id: string; role: Role },
+  user: ApprovalUser,
   request: RequestApprovalLike,
 ): boolean {
-  return request.approvals.some(
-    (approval) =>
-      approval.role === user.role && getStageFromApproval(approval) !== null,
+  return request.approvals.some((approval) =>
+    userMatchesApproval(user, approval),
   );
 }

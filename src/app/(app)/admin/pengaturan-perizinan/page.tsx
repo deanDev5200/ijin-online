@@ -46,6 +46,7 @@ export default async function PermissionSettingsPage() {
         isActive: true,
         sortOrder: true,
         approvalRoles: true,
+        mentorRole: true,
         requiredFields: true,
         fieldLabels: true,
         approvalLabels: true,
@@ -98,8 +99,9 @@ export default async function PermissionSettingsPage() {
               Penyetuju per jenis izin
             </CardTitle>
             <CardDescription>
-              Setiap jenis izin dapat memiliki beberapa penyetuju. Ubah melalui
-              panel jenis izin di bawah.
+              Pembina/Matta Pitta selalu menjadi penyetuju pertama, lalu Staf
+              Asrama, Kepala Asrama, hingga Wakasek. Ubah melalui panel jenis
+              izin di bawah.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

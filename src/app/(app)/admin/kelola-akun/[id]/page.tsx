@@ -28,6 +28,7 @@ import { requireRole } from "@/lib/auth/guards";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/permissions/dates";
+import { STAFF_POSITION_LABELS } from "@/lib/permissions/positions";
 
 import {
   AccountDetailsForm,
@@ -89,6 +90,11 @@ export default async function AccountDetailPage({
           canBeMentor: true,
         },
       },
+      positions: {
+        select: {
+          position: true,
+        },
+      },
     },
   });
 
@@ -136,6 +142,11 @@ export default async function AccountDetailPage({
                   {account.fullName}
                 </h2>
                 <Badge variant="secondary">{ROLE_LABELS[account.role]}</Badge>
+                {account.positions.map((entry) => (
+                  <Badge key={entry.position} variant="outline">
+                    {STAFF_POSITION_LABELS[entry.position]}
+                  </Badge>
+                ))}
                 <Badge
                   variant="outline"
                   className={
@@ -201,6 +212,7 @@ export default async function AccountDetailPage({
                 nip: account.staffProfile?.nip ?? "",
                 grha: account.studentProfile?.grha ?? "",
                 kelas: account.studentProfile?.kelas ?? "",
+                positions: account.positions.map((entry) => entry.position),
               }}
             />
           </CardContent>

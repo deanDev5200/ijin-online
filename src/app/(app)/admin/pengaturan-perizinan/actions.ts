@@ -10,6 +10,7 @@ import {
   DEFAULT_APPROVAL_ROLES,
   DEFAULT_REQUIRED_FIELDS,
   parseLabelMap,
+  parseMentorRole,
   PERMISSION_FIELDS,
   serializeConfig,
   type PermissionTypeConfig,
@@ -81,6 +82,7 @@ function parseTypeConfig(
     ok: true,
     config: {
       approvalRoles: rolesResult.data,
+      mentorRole: parseMentorRole(getFormValue(formData, "mentorRole")),
       requiredFields: fieldsResult.data,
       // The label editor was removed, so existing form labels are preserved.
       fieldLabels: existingFieldLabels,

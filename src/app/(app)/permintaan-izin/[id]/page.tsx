@@ -64,7 +64,7 @@ export default async function StaffRequestDetailPage({
         </div>
       ) : null}
 
-      <RequestDetail request={request} highlightRole={user.role}>
+      <RequestDetail request={request} viewer={user}>
         {canAct ? <ApprovalForm requestId={request.id} /> : null}
       </RequestDetail>
     </div>

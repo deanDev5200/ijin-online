@@ -3,6 +3,10 @@ import "server-only";
 import { cache } from "react";
 
 import { prisma } from "@/lib/db";
+import {
+  isStaffPosition,
+  type StaffPosition,
+} from "@/lib/permissions/positions";
 
 import { verifySessionToken } from "./jwt";
 import { isAppRole } from "./roles";
@@ -54,6 +58,11 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
           nip: true,
         },
       },
+      positions: {
+        select: {
+          position: true,
+        },
+      },
     },
   });
 
@@ -76,5 +85,10 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     nip: user.staffProfile?.nip ?? null,
     grha: user.studentProfile?.grha ?? null,
     kelas: user.studentProfile?.kelas ?? null,
+    positions: user.positions
+      .map((entry) => entry.position)
+      .filter((position): position is StaffPosition =>
+        isStaffPosition(position),
+      ),
   };
 });

@@ -71,7 +71,10 @@ export default async function ApprovalHistoryPage({
   const approvals = await prisma.approval.findMany({
     where: {
       approverId: user.id,
-      ...(filter === "ALL" ? {} : { status: filter }),
+      status:
+        filter === "ALL"
+          ? { in: ["APPROVED", "REJECTED", "CANCELLED"] }
+          : filter,
     },
     orderBy: {
       actedAt: "desc",

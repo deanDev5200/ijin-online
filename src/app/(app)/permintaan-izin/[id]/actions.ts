@@ -7,16 +7,21 @@ import { z } from "zod";
 import { requireStaff } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import type { ActionState } from "@/lib/form-state";
-import { approvalLabelForRole } from "@/lib/permissions/config";
+import {
+  approvalLabelForRole,
+  isApprovalRole,
+  pendingStatusForRole,
+  positionForApprovalRole,
+} from "@/lib/permissions/config";
 import { PermissionWorkflowError } from "@/lib/permissions/errors";
 import {
   createRequestNotifications,
+  getActiveUserIdsByPosition,
   getActiveUserIdsByRole,
 } from "@/lib/permissions/notifications";
 import {
-  canUserActOnRequest,
+  getNextPendingApproval,
   getPendingApprovalForUser,
-  getStageFromApproval,
 } from "@/lib/permissions/status";
 import { decidePermissionSchema } from "@/lib/validations/permission";
 
@@ -56,11 +61,7 @@ export async function decidePermissionAction(
           id: true,
           status: true,
           purpose: true,
-          requester: {
-            select: {
-              fullName: true,
-            },
-          },
+          requesterId: true,
           students: {
             select: {
               studentId: true,
@@ -88,39 +89,39 @@ export async function decidePermissionAction(
 
       if (!currentApproval) {
         throw new PermissionWorkflowError(
-          "Pengajuan ini sudah selesai diproses.",
-        );
-      }
-
-      const stage = getStageFromApproval(currentApproval);
-
-      if (!stage) {
-        throw new PermissionWorkflowError("Penyetuju izin tidak valid.");
-      }
-
-      if (!canUserActOnRequest(user, request)) {
-        throw new PermissionWorkflowError(
-          "Anda tidak berwenang memberikan keputusan pada pengajuan ini.",
+          "Pengajuan ini sudah selesai diproses atau bukan giliran Anda.",
         );
       }
 
       const isReject = decision === "REJECT";
-      const nextStatus = isReject ? "REJECTED" : "APPROVED";
+      const nextApproval = isReject
+        ? null
+        : getNextPendingApproval(request, currentApproval.step);
+      const currentLabel =
+        currentApproval.label || approvalLabelForRole(currentApproval.role);
+      const nextRole =
+        nextApproval && isApprovalRole(nextApproval.role)
+          ? nextApproval.role
+          : null;
+      const nextLabel = nextApproval
+        ? nextApproval.label ||
+          approvalLabelForRole(nextApproval.role)
+        : null;
+      const nextStatus = isReject
+        ? "REJECTED"
+        : nextApproval
+          ? pendingStatusForRole(nextApproval.role) ?? "APPROVED"
+          : "APPROVED";
 
       const claimed = await tx.permissionRequest.updateMany({
         where: {
           id: request.id,
           status: request.status,
         },
-        data:
-          isReject || nextStatus === "APPROVED"
-            ? {
-                status: nextStatus,
-                ...(isReject ? { rejectionReason: note } : {}),
-              }
-            : {
-                status: nextStatus,
-              },
+        data: {
+          status: nextStatus,
+          ...(isReject ? { rejectionReason: note } : {}),
+        },
       });
 
       if (claimed.count === 0) {
@@ -148,54 +149,89 @@ export async function decidePermissionAction(
         );
       }
 
-      // All approvers decide in parallel; the first decision closes the others.
-      await tx.approval.updateMany({
-        where: {
-          requestId: request.id,
-          status: "PENDING",
-        },
-        data: {
-          status: "CANCELLED",
-        },
-      });
+      if (isReject) {
+        // Tolak pada satu tahap menghentikan seluruh rantai persetujuan.
+        await tx.approval.updateMany({
+          where: {
+            requestId: request.id,
+            status: "PENDING",
+          },
+          data: {
+            status: "CANCELLED",
+          },
+        });
+      }
 
-      const currentLabel = approvalLabelForRole(currentApproval.role);
+      const studentIds = request.students.map((student) => student.studentId);
 
-      const notification = isReject
-        ? {
+      if (isReject) {
+        const recipientIds = [...new Set([...studentIds, request.requesterId])]
+          .filter((userId) => userId !== user.id);
+
+        await createRequestNotifications(
+          tx,
+          recipientIds.map((userId) => ({
+            userId,
             title: "Pengajuan izin ditolak",
-            message: `Pengajuan "${request.purpose}" ditolak oleh ${currentLabel}. Alasan: ${note}`,
+            message: `Pengajuan "${request.purpose}" ditolak oleh ${currentLabel}. Alasan: ${note || "-"}`,
+            requestId: request.id,
+          })),
+        );
+        return;
+      }
+
+      if (nextApproval) {
+        const nextRecipientIds = new Set<string>();
+
+        if (nextApproval.approverId) {
+          nextRecipientIds.add(nextApproval.approverId);
+        } else if (nextRole) {
+          const position = positionForApprovalRole(nextRole);
+
+          if (position) {
+            for (const userId of await getActiveUserIdsByPosition(tx, position)) {
+              nextRecipientIds.add(userId);
+            }
           }
-        : {
-            title: "Izin disetujui",
-            message: `Pengajuan "${request.purpose}" telah disetujui oleh ${currentLabel}. Izin dinyatakan berlaku.`,
-          };
+        }
 
-      const studentRecipientIds = request.students.map(
-        (student) => student.studentId,
-      );
+        await createRequestNotifications(tx, [
+          ...[...nextRecipientIds]
+            .filter((userId) => userId !== user.id)
+            .map((userId) => ({
+              userId,
+              title: "Permintaan izin menunggu keputusan Anda",
+              message: `Pengajuan "${request.purpose}" telah disetujui oleh ${currentLabel}. Mohon berikan keputusan sebagai ${nextLabel}.`,
+              requestId: request.id,
+            })),
+          {
+            userId: request.requesterId,
+            title: "Pengajuan izin disetujui tahap ini",
+            message: `Pengajuan "${request.purpose}" telah disetujui oleh ${currentLabel} dan kini menunggu keputusan ${nextLabel}.`,
+            requestId: request.id,
+          },
+        ]);
+        return;
+      }
 
-      // Izin yang disetujui selalu dicatat juga ke kepala dan staff asrama,
-      // meskipun mereka tidak tercantum sebagai penyetuju pengajuan ini.
-      const roleRecipientIds = isReject
-        ? []
-        : [
-            ...(await getActiveUserIdsByRole(tx, "KEPALA_ASRAMA")),
-            ...(await getActiveUserIdsByRole(tx, "STAFF_ASRAMA_TAMBAHAN")),
-          ];
-
-      const recipientIds = [
-        ...new Set([...studentRecipientIds, ...roleRecipientIds]),
-      ].filter((userId) => userId !== user.id);
+      // Tahap terakhir: pengajuan dinyatakan disetujui penuh.
+      const finalRecipientIds = new Set<string>([
+        ...studentIds,
+        request.requesterId,
+        ...(await getActiveUserIdsByRole(tx, "KEPALA_ASRAMA")),
+        ...(await getActiveUserIdsByRole(tx, "STAFF_ASRAMA_TAMBAHAN")),
+      ]);
 
       await createRequestNotifications(
         tx,
-        recipientIds.map((userId) => ({
-          userId,
-          title: notification.title,
-          message: notification.message,
-          requestId: request.id,
-        })),
+        [...finalRecipientIds]
+          .filter((userId) => userId !== user.id)
+          .map((userId) => ({
+            userId,
+            title: "Izin disetujui",
+            message: `Pengajuan "${request.purpose}" telah disetujui penuh oleh ${currentLabel}. Izin dinyatakan berlaku.`,
+            requestId: request.id,
+          })),
       );
     });
   } catch (error) {

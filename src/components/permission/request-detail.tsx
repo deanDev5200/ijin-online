@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { Role } from "@/generated/prisma/enums";
 import {
   AlertTriangle,
   CalendarDays,
@@ -39,6 +38,7 @@ import {
   formatTimeRange,
 } from "@/lib/permissions/dates";
 import type { PermissionRequestDetail } from "@/lib/permissions/queries";
+import type { ApprovalUser } from "@/lib/permissions/status";
 import { cn } from "@/lib/utils";
 
 function getInitials(fullName: string): string {
@@ -80,11 +80,11 @@ function InfoItem({
 
 export function RequestDetail({
   request,
-  highlightRole,
+  viewer,
   children,
 }: {
   request: PermissionRequestDetail;
-  highlightRole?: Role;
+  viewer?: ApprovalUser;
   children?: ReactNode;
 }) {
   const students = [...request.students].sort((a, b) => {
@@ -404,15 +404,12 @@ export function RequestDetail({
                 <span className="font-medium text-foreground">
                   {request.type.name}
                 </span>{" "}
-                dapat diputuskan oleh penyetuju yang ditentukan admin. Keputusan
-                pertama akan menyelesaikan pengajuan.
+                diproses berurutan: Pembina/Matta Pitta, Staf Asrama, Kepala
+                Asrama, lalu Wakasek.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ApprovalTimeline
-                request={request}
-                viewerRole={highlightRole}
-              />
+              <ApprovalTimeline request={request} viewer={viewer} />
             </CardContent>
           </Card>
 

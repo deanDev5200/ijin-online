@@ -7,9 +7,10 @@ export type AccountFormValues = {
   grha?: string;
   kelas?: string;
   nip?: string;
+  positions?: string[];
 };
 
-export type AccountActionState = ActionState & {
+export type AccountActionState = Omit<ActionState, "values"> & {
   values?: AccountFormValues;
 };
 

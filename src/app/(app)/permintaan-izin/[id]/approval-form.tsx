@@ -58,8 +58,8 @@ export function ApprovalForm({ requestId }: { requestId: string }) {
       <CardHeader>
         <CardTitle className="text-base">Keputusan Anda</CardTitle>
         <CardDescription>
-          Setujui untuk menyelesaikan pengajuan, atau tolak dengan menyertakan
-          alasan yang jelas.
+          Setujui untuk meneruskan pengajuan ke tahap berikutnya, atau tolak
+          dengan menyertakan alasan yang jelas.
         </CardDescription>
       </CardHeader>
       <CardContent>

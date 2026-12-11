@@ -1,4 +1,3 @@
-import type { Role } from "@/generated/prisma/enums";
 import {
   Check,
   Circle,
@@ -11,8 +10,11 @@ import { approvalLabelForRole } from "@/lib/permissions/config";
 import { formatDateTime } from "@/lib/permissions/dates";
 import type { PermissionRequestDetail } from "@/lib/permissions/queries";
 import {
+  getCurrentApproval,
   getStageFromApproval,
   isPendingStatus,
+  userMatchesApproval,
+  type ApprovalUser,
 } from "@/lib/permissions/status";
 import { cn } from "@/lib/utils";
 
@@ -68,12 +70,13 @@ function StepIcon({
 
 export function ApprovalTimeline({
   request,
-  viewerRole,
+  viewer,
 }: {
   request: PermissionRequestDetail;
-  viewerRole?: Role;
+  viewer?: ApprovalUser;
 }) {
   const approvals = [...request.approvals].sort((a, b) => a.step - b.step);
+  const currentApproval = getCurrentApproval(request);
   const hasTerminalApproval = approvals.some(
     (approval) => approval.status === "REJECTED",
   );
@@ -91,16 +94,22 @@ export function ApprovalTimeline({
       {approvals.map((approval, index) => {
         const stage = getStageFromApproval(approval);
         const isCurrent =
-          approval.status === "PENDING" &&
+          currentApproval?.id === approval.id &&
           isPendingStatus(request.status) &&
           !requestCancelled &&
           !hasTerminalApproval;
-        const activeForViewer = isCurrent && approval.role === viewerRole;
+        const activeForViewer = Boolean(
+          isCurrent && viewer && userMatchesApproval(viewer, approval),
+        );
         const isLast = index === approvals.length - 1;
         const isCompleteStep = approval.status === "APPROVED";
         const isRejectedStep = approval.status === "REJECTED";
         const isCancelledStep =
           requestCancelled || approval.status === "CANCELLED";
+        const isUpcoming =
+          approval.status === "PENDING" && !isCurrent && !requestCancelled;
+        const approvalLabel =
+          approval.label || approvalLabelForRole(approval.role);
 
         return (
           <div key={approval.id} className="relative flex gap-4 pb-7 last:pb-0">
@@ -130,12 +139,14 @@ export function ApprovalTimeline({
 
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-medium">
-                  {approvalLabelForRole(approval.role)}
-                </p>
+                <p className="text-sm font-medium">{approvalLabel}</p>
                 {activeForViewer ? (
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                     Menunggu Anda
+                  </span>
+                ) : isUpcoming ? (
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    Menyusul
                   </span>
                 ) : null}
               </div>

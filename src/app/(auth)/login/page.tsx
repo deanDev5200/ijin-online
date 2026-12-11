@@ -35,7 +35,7 @@ const features = [
     icon: Route,
     title: "Alur persetujuan yang jelas",
     description:
-      "Pantau keputusan Guru dan Staff Pegawai pada setiap jenis izin.",
+      "Pantau keputusan Pembina/Matta Pitta hingga Wakasek secara berurutan pada setiap jenis izin.",
   },
   {
     icon: History,

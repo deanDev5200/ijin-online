@@ -3,6 +3,10 @@ import ExcelJS from "exceljs";
 import type { AccountFilters } from "@/lib/admin/account-filters";
 import { ROLE_LABELS, type AppRole } from "@/lib/auth/roles";
 import { formatDateTime } from "@/lib/permissions/dates";
+import {
+  STAFF_POSITION_LABELS,
+  type StaffPosition,
+} from "@/lib/permissions/positions";
 
 import { INITIAL_PASSWORD } from "./username";
 
@@ -30,6 +34,7 @@ export type ExportStaffAccount = {
   username: string;
   role: AppRole;
   staffProfile: { nip: string | null } | null;
+  positions: Array<{ position: StaffPosition }>;
 };
 
 const collator = new Intl.Collator("id", {
@@ -251,6 +256,7 @@ export async function buildStaffExportWorkbook(
     { header: "No", key: "no", width: 6 },
     { header: "Nama Lengkap", key: "fullName", width: 30 },
     { header: "Jabatan / Peran", key: "role", width: 24 },
+    { header: "Jabatan Tambahan", key: "positions", width: 28 },
     { header: "NIP", key: "nip", width: 18 },
     { header: "Username", key: "username", width: 18 },
     { header: "Password Awal", key: "initialPassword", width: 18 },
@@ -273,6 +279,9 @@ export async function buildStaffExportWorkbook(
       no: index + 1,
       fullName: account.fullName,
       role: ROLE_LABELS[account.role],
+      positions: account.positions
+        .map((entry) => STAFF_POSITION_LABELS[entry.position])
+        .join(", "),
       nip: account.staffProfile?.nip ?? "",
       username: account.username,
       initialPassword: INITIAL_PASSWORD,
@@ -284,7 +293,7 @@ export async function buildStaffExportWorkbook(
   sheet.getColumn("initialPassword").numFmt = "@";
   sheet.autoFilter = {
     from: "A1",
-    to: `F${Math.max(1, staff.length + 1)}`,
+    to: `G${Math.max(1, staff.length + 1)}`,
   };
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) {

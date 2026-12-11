@@ -1,4 +1,5 @@
 import type { AppRole } from "./roles";
+import type { StaffPosition } from "@/lib/permissions/positions";
 
 export type SessionUser = {
   id: string;
@@ -11,4 +12,5 @@ export type SessionUser = {
   nip: string | null;
   grha: string | null;
   kelas: string | null;
+  positions: StaffPosition[];
 };

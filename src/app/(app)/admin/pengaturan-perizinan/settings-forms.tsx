@@ -8,6 +8,7 @@ import {
   Loader2,
   Plus,
   Save,
+  UserRound,
 } from "lucide-react";
 
 import { FormFeedback } from "@/components/form-feedback";
@@ -23,6 +24,9 @@ import {
   DEFAULT_APPROVAL_ROLES,
   DEFAULT_REQUIRED_FIELDS,
   FIELD_LABELS,
+  MENTOR_ROLE_DESCRIPTIONS,
+  MENTOR_ROLE_LABELS,
+  MENTOR_ROLES,
   PERMISSION_FIELDS,
   type PermissionTypeConfig,
 } from "@/lib/permissions/config";
@@ -41,6 +45,7 @@ const selectClassName =
 
 const DEFAULT_CREATE_CONFIG: PermissionTypeConfig = {
   approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+  mentorRole: "PEMBINA",
   requiredFields: [...DEFAULT_REQUIRED_FIELDS],
   fieldLabels: {},
   approvalLabels: {},
@@ -100,8 +105,9 @@ function PermissionTypeConfigFields({
           <p className="text-sm font-medium">Penyetuju izin</p>
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Pilih satu atau lebih penyetuju jenis izin ini. Keputusan pertama yang
-          masuk akan menyelesaikan pengajuan.
+          Pilih satu atau lebih penyetuju jenis izin ini. Persetujuan berjalan
+          berurutan setelah Pembina/Matta Pitta: Staf Asrama, Kepala Asrama,
+          lalu Wakasek.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {APPROVAL_ROLES.map((role) => (
@@ -129,6 +135,44 @@ function PermissionTypeConfigFields({
           ))}
         </div>
         <FieldError message={errors?.approvalRoles?.[0]} />
+      </div>
+
+      <Separator />
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <UserRound className="size-4 text-primary" />
+          <p className="text-sm font-medium">Pembina / Matta Pitta</p>
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Tentukan pendamping yang wajib dipilih siswa pada jenis izin ini.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {MENTOR_ROLES.map((role) => (
+            <label
+              key={role}
+              htmlFor={`${idPrefix}-mentor-${role}`}
+              className="flex cursor-pointer items-start gap-2 rounded-lg border bg-background px-3 py-2 text-xs transition-colors hover:bg-accent"
+            >
+              <input
+                id={`${idPrefix}-mentor-${role}`}
+                type="radio"
+                name="mentorRole"
+                value={role}
+                defaultChecked={config.mentorRole === role}
+                className="mt-0.5 size-4 shrink-0 accent-primary"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">
+                  {MENTOR_ROLE_LABELS[role]}
+                </span>
+                <span className="block text-muted-foreground">
+                  {MENTOR_ROLE_DESCRIPTIONS[role]}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
       </div>
 
       <Separator />

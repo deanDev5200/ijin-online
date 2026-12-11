@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
+  MENTOR_ROLE_LABELS,
   fieldLabel,
   hasField,
   requiresSingleStudent,
@@ -43,6 +44,7 @@ import {
 
 import { createPermissionRequestAction } from "./actions";
 import { DepositItemsField } from "./deposit-items-field";
+import { MentorPicker } from "./mentor-picker";
 import {
   StudentPicker,
   type SelectableStudent,
@@ -68,7 +70,7 @@ type MentorOption = {
   id: string;
   fullName: string;
   role: string;
-  positionName: string | null;
+  positions: string[];
 };
 
 type RequestRules = {
@@ -132,6 +134,7 @@ function getInitials(fullName: string): string {
 
 const EMPTY_CONFIG: PermissionTypeConfig = {
   approvalRoles: [],
+  mentorRole: "PEMBINA",
   requiredFields: [],
   fieldLabels: {},
   approvalLabels: {},
@@ -162,7 +165,7 @@ export function PermissionRequestForm({
     state.values?.typeId ??
     (types.length === 1 ? types[0]?.id ?? "" : "");
   const [typeId, setTypeId] = useState(initialTypeId);
-  const [mentorId, setMentorId] = useState(state.values?.mentorId ?? "");
+  const mentorId = state.values?.mentorId ?? "";
 
   const errors = state.fieldErrors;
   const requesterMeta = [requester.nis, requester.kelas, requester.grha]
@@ -171,6 +174,23 @@ export function PermissionRequestForm({
   const earliestStart = addDaysToDateOnly(today, settings.minLeadDays);
   const selectedType = types.find((type) => type.id === typeId) ?? types[0];
   const config = selectedType?.config ?? EMPTY_CONFIG;
+
+  const mentorRole = config.mentorRole;
+  const mentorLabel = MENTOR_ROLE_LABELS[mentorRole];
+  // Semua guru/tenaga kependidikan dapat dipilih sebagai Pembina, termasuk
+  // yang belum memiliki jabatan atau juga memegang jabatan Matta Pitta.
+  // Jabatan Matta Pitta hanya membatasi pilihan pada jenis izin yang
+  // memerlukannya.
+  const availableMentors = mentors.filter((mentor) =>
+    mentorRole === "MATTA_PITTA"
+      ? mentor.positions.includes("MATTA_PITTA")
+      : true,
+  );
+  const initialMentorId = availableMentors.some(
+    (mentor) => mentor.id === mentorId,
+  )
+    ? mentorId
+    : "";
 
   const needsPurpose = hasField(config, "purpose");
   const needsPlace = hasField(config, "place");
@@ -259,46 +279,6 @@ export function PermissionRequestForm({
               <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
               <span>{config.formGuide}</span>
             </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <UserRound className="size-4 text-primary" />
-            Pembina / Matta Pitta
-          </CardTitle>
-          <CardDescription>
-            Pilih Pembina atau Matta Pitta yang terlibat pada dispensasi ini. Wajib dipilih.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <Label htmlFor="mentorId">Pembina / Matta Pitta yang terlibat</Label>
-          <select
-            id="mentorId"
-            name="mentorId"
-            value={mentorId}
-            onChange={(event) => setMentorId(event.target.value)}
-            required
-            aria-invalid={Boolean(errors?.mentorId?.[0])}
-            className={selectClassName}
-          >
-            <option value="" disabled>
-              Pilih Pembina / Matta Pitta
-            </option>
-            {mentors.map((mentor) => (
-              <option key={mentor.id} value={mentor.id}>
-                {mentor.fullName}
-                {mentor.positionName ? ` — ${mentor.positionName}` : ""}
-              </option>
-            ))}
-          </select>
-          <FieldError message={errors?.mentorId?.[0]} />
-          {mentors.length === 0 ? (
-            <p className="text-xs text-destructive">
-              Belum ada Pembina/Matta Pitta aktif. Hubungi admin.
-            </p>
           ) : null}
         </CardContent>
       </Card>
@@ -673,6 +653,38 @@ export function PermissionRequestForm({
           <input type="hidden" name="startDate" value={today} />
         </>
       )}
+
+      {typeId ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <UserRound className="size-4 text-primary" />
+              Pilih {mentorLabel}
+            </CardTitle>
+            <CardDescription>
+              Jenis izin ini memerlukan {mentorLabel}. Cari nama lalu pilih{" "}
+              {mentorLabel} yang terlibat. Wajib dipilih sebagai penyetuju
+              pertama sebelum diajukan.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Label htmlFor="mentorId-search">Cari {mentorLabel}</Label>
+            <MentorPicker
+              key={`${selectedType?.id ?? "none"}-${mentorRole}`}
+              mentors={availableMentors}
+              name="mentorId"
+              initialMentorId={initialMentorId}
+              placeholder={`Cari nama ${mentorLabel}`}
+              emptyHint={
+                mentorRole === "MATTA_PITTA"
+                  ? "Belum ada akun yang ditentukan sebagai Matta Pitta. Hubungi admin."
+                  : "Belum ada Pembina aktif. Hubungi admin."
+              }
+            />
+            <FieldError message={errors?.mentorId?.[0]} />
+          </CardContent>
+        </Card>
+      ) : null}
 
       {state.status === "error" && state.message ? (
         <Alert variant="destructive">

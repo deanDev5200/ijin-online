@@ -1,14 +1,57 @@
 import type { Role } from "../../generated/prisma/enums";
+import type { StaffPosition } from "./positions";
 
+/**
+ * Urutan tetap rantai persetujuan setelah Pembina/Matta Pitta:
+ * Staf Asrama -> Kepala Asrama -> Wakasek (Akademik/Kesiswaan).
+ */
 export const APPROVAL_ROLES = [
-  "PEMBINA",
-  "STAFF_ASRAMA",
   "STAFF_ASRAMA_TAMBAHAN",
   "KEPALA_ASRAMA",
+  "WAKASEK_AKADEMIK",
   "WAKASEK_KESISWAAN",
 ] as const;
 
 export type ApprovalRole = (typeof APPROVAL_ROLES)[number];
+
+export const APPROVAL_ROLE_POSITIONS: Record<ApprovalRole, StaffPosition> = {
+  STAFF_ASRAMA_TAMBAHAN: "STAF_ASRAMA",
+  KEPALA_ASRAMA: "KEPALA_ASRAMA",
+  WAKASEK_AKADEMIK: "WAKASEK_AKADEMIK",
+  WAKASEK_KESISWAAN: "WAKASEK_KESISWAAN",
+};
+
+export function positionForApprovalRole(
+  role: ApprovalRole,
+): StaffPosition | null {
+  return APPROVAL_ROLE_POSITIONS[role] ?? null;
+}
+
+/** Peran persetujuan yang dapat dijalankan pemegang jabatan tertentu. */
+export function approvalRolesForPositions(
+  positions: readonly StaffPosition[],
+): ApprovalRole[] {
+  return APPROVAL_ROLES.filter((role) =>
+    positions.includes(APPROVAL_ROLE_POSITIONS[role]),
+  );
+}
+
+
+export const MENTOR_ROLES = ["PEMBINA", "MATTA_PITTA"] as const;
+
+export type MentorRole = (typeof MENTOR_ROLES)[number];
+
+export const MENTOR_ROLE_LABELS: Record<MentorRole, string> = {
+  PEMBINA: "Pembina",
+  MATTA_PITTA: "Matta Pitta",
+};
+
+export const MENTOR_ROLE_DESCRIPTIONS: Record<MentorRole, string> = {
+  PEMBINA:
+    "Siswa memilih guru/pegawai yang menjadi Pembina pada pengajuan ini.",
+  MATTA_PITTA:
+    "Siswa memilih Matta Pitta yang ditentukan admin pada pengajuan ini.",
+};
 
 export const PERMISSION_FIELDS = [
   "purpose",
@@ -27,8 +70,9 @@ export const PERMISSION_FIELDS = [
 export type PermissionField = (typeof PERMISSION_FIELDS)[number];
 
 export const DEFAULT_APPROVAL_ROLES: ApprovalRole[] = [
-  "PEMBINA",
-  "STAFF_ASRAMA",
+  "STAFF_ASRAMA_TAMBAHAN",
+  "KEPALA_ASRAMA",
+  "WAKASEK_AKADEMIK",
 ];
 
 export const DEFAULT_REQUIRED_FIELDS: PermissionField[] = [
@@ -38,20 +82,17 @@ export const DEFAULT_REQUIRED_FIELDS: PermissionField[] = [
 ];
 
 export const APPROVAL_ROLE_LABELS: Record<ApprovalRole, string> = {
-  PEMBINA: "Guru",
-  STAFF_ASRAMA: "Staff Pegawai",
   STAFF_ASRAMA_TAMBAHAN: "Staff Asrama",
   KEPALA_ASRAMA: "Kepala Asrama",
+  WAKASEK_AKADEMIK: "Wakasek Akademik",
   WAKASEK_KESISWAAN: "Wakasek Kesiswaan",
 };
 
 export const APPROVAL_ROLE_DESCRIPTIONS: Record<ApprovalRole, string> = {
-  PEMBINA: "Guru yang berwenang memberikan keputusan pada pengajuan ini.",
-  STAFF_ASRAMA:
-    "Staff pegawai yang berwenang memberikan keputusan pada pengajuan ini.",
   STAFF_ASRAMA_TAMBAHAN:
-    "Staff asrama yang berwenang memberikan keputusan pada pengajuan ini.",
+    "Staf asrama yang berwenang memberikan keputusan pada tahap ini.",
   KEPALA_ASRAMA: "Memberikan keputusan persetujuan pengajuan asrama.",
+  WAKASEK_AKADEMIK: "Memberikan keputusan persetujuan dari bagian akademik.",
   WAKASEK_KESISWAAN: "Memberikan keputusan persetujuan dari bagian kesiswaan.",
 };
 
@@ -71,6 +112,7 @@ export const FIELD_LABELS: Record<PermissionField, string> = {
 
 export type PermissionTypeConfig = {
   approvalRoles: ApprovalRole[];
+  mentorRole: MentorRole;
   requiredFields: PermissionField[];
   fieldLabels: Partial<Record<PermissionField, string>>;
   approvalLabels: Partial<Record<ApprovalRole, string>>;
@@ -79,6 +121,7 @@ export type PermissionTypeConfig = {
 
 export type PermissionTypeConfigRow = {
   approvalRoles: string | null;
+  mentorRole: string | null;
   requiredFields: string | null;
   fieldLabels: string | null;
   approvalLabels: string | null;
@@ -111,9 +154,17 @@ export function parseApprovalRoles(
       typeof role === "string" && APPROVAL_ROLES.includes(role as ApprovalRole),
   );
 
-  const uniqueRoles = [...new Set(roles)];
+  // Always return the fixed chain order even if the stored JSON has another
+  // order: Staf Asrama -> Kepala Asrama -> Wakasek.
+  const uniqueRoles = APPROVAL_ROLES.filter((role) => roles.includes(role));
 
   return uniqueRoles.length > 0 ? uniqueRoles : [...DEFAULT_APPROVAL_ROLES];
+}
+
+export function parseMentorRole(
+  value: string | null | undefined,
+): MentorRole {
+  return value === "MATTA_PITTA" ? "MATTA_PITTA" : "PEMBINA";
 }
 
 export function parseRequiredFields(
@@ -164,6 +215,7 @@ export function getPermissionTypeConfig(
 ): PermissionTypeConfig {
   return {
     approvalRoles: parseApprovalRoles(type.approvalRoles),
+    mentorRole: parseMentorRole(type.mentorRole),
     requiredFields: parseRequiredFields(type.requiredFields),
     fieldLabels: parseLabelMap(type.fieldLabels, PERMISSION_FIELDS),
     approvalLabels: parseLabelMap(type.approvalLabels, APPROVAL_ROLES),
@@ -217,6 +269,7 @@ export function isApprovalRole(role: string): role is ApprovalRole {
 export function serializeConfig(config: PermissionTypeConfig) {
   return {
     approvalRoles: JSON.stringify(config.approvalRoles),
+    mentorRole: config.mentorRole,
     requiredFields: JSON.stringify(config.requiredFields),
     fieldLabels: JSON.stringify(config.fieldLabels),
     approvalLabels: JSON.stringify({}),
@@ -243,6 +296,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
     sortOrder: 0,
     config: {
       approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+      mentorRole: "MATTA_PITTA",
       requiredFields: ["purpose", "startDate", "time", "place"],
       fieldLabels: {
         purpose: "Untuk (nama kegiatan)",
@@ -252,7 +306,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
       },
       approvalLabels: {},
       formGuide:
-        "Isi daftar siswa, Untuk, Hari/tanggal, Waktu, dan Tempat. Pengajuan dapat diputuskan oleh Guru atau Staff Pegawai; keputusan pertama akan menyelesaikan pengajuan.",
+        "Isi daftar siswa, Untuk, Hari/tanggal, Waktu, dan Tempat. Persetujuan berurutan: Staf Asrama, Kepala Asrama, lalu Wakasek.",
     },
   },
   {
@@ -262,6 +316,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
     sortOrder: 10,
     config: {
       approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+      mentorRole: "MATTA_PITTA",
       requiredFields: ["purpose", "startDate", "visitorName"],
       fieldLabels: {
         visitorName: "Yang datang",
@@ -270,7 +325,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
       },
       approvalLabels: {},
       formGuide:
-        "Isi Nama, Grha, Hari/Tanggal, Yang Datang, dan Keperluan. Pengajuan dapat diputuskan oleh Guru atau Staff Pegawai; keputusan pertama akan menyelesaikan pengajuan.",
+        "Isi Nama, Grha, Hari/Tanggal, Yang Datang, dan Keperluan. Persetujuan berurutan: Staf Asrama, Kepala Asrama, lalu Wakasek.",
     },
   },
   {
@@ -280,6 +335,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
     sortOrder: 20,
     config: {
       approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+      mentorRole: "PEMBINA",
       requiredFields: ["purpose", "startDate", "time", "place"],
       fieldLabels: {
         purpose: "Untuk",
@@ -289,7 +345,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
       },
       approvalLabels: {},
       formGuide:
-        "Isi daftar siswa, Untuk, Hari/tgl, Waktu, dan Tempat. Pengajuan dapat diputuskan oleh Guru atau Staff Pegawai; keputusan pertama akan menyelesaikan pengajuan.",
+        "Isi daftar siswa, Untuk, Hari/tgl, Waktu, dan Tempat. Persetujuan berurutan: Staf Asrama, Kepala Asrama, lalu Wakasek.",
     },
   },
   {
@@ -299,6 +355,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
     sortOrder: 30,
     config: {
       approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+      mentorRole: "PEMBINA",
       requiredFields: ["phoneUse", "startDate", "time"],
       fieldLabels: {
         phoneUse: "Mengambil HP dan memanfaatkan untuk",
@@ -307,7 +364,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
       },
       approvalLabels: {},
       formGuide:
-        "Isi daftar siswa, keperluan Mengambil HP dan memanfaatkan untuk, Hari/tgl, serta Waktu. Pengajuan dapat diputuskan oleh Guru atau Staff Pegawai; keputusan pertama akan menyelesaikan pengajuan.",
+        "Isi daftar siswa, keperluan Mengambil HP dan memanfaatkan untuk, Hari/tgl, serta Waktu. Persetujuan berurutan: Staf Asrama, Kepala Asrama, lalu Wakasek.",
     },
   },
   {
@@ -317,6 +374,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
     sortOrder: 40,
     config: {
       approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+      mentorRole: "MATTA_PITTA",
       requiredFields: [
         "purpose",
         "startDate",
@@ -333,7 +391,7 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
       },
       approvalLabels: {},
       formGuide:
-        "Isi Nama, Kelas, Grha, Hari/Tanggal Kepulangan, Jam Pulang, Hari/Tanggal Kedatangan, Jam Kedatangan, dan Alasan/Keperluan. Pengajuan dapat diajukan paling lambat 1 hari sebelum akan melakukan dispensasi. Pengajuan dapat diputuskan oleh Guru atau Staff Pegawai; keputusan pertama akan menyelesaikan pengajuan.",
+        "Isi Nama, Kelas, Grha, Hari/Tanggal Kepulangan, Jam Pulang, Hari/Tanggal Kedatangan, Jam Kedatangan, dan Alasan/Keperluan. Pengajuan dapat diajukan paling lambat 1 hari sebelum akan melakukan dispensasi. Persetujuan berurutan: Staf Asrama, Kepala Asrama, lalu Wakasek.",
     },
   },
   {
@@ -343,13 +401,14 @@ export const PDF_PERMISSION_TYPES: PdfPermissionType[] = [
     sortOrder: 50,
     config: {
       approvalRoles: [...DEFAULT_APPROVAL_ROLES],
+      mentorRole: "MATTA_PITTA",
       requiredFields: ["depositItems"],
       fieldLabels: {
         depositItems: "Daftar barang titipan (1-10)",
       },
       approvalLabels: {},
       formGuide:
-        "Isi daftar barang 1-10 dengan nama, jumlah, satuan, dan keterangan. Titipan makanan/minuman maksimal sekali per minggu per siswa per grha; uang dan obat wajib dicantumkan pada keterangan. Pengajuan dapat diputuskan oleh Guru atau Staff Pegawai; keputusan pertama akan menyelesaikan pengajuan.",
+        "Isi daftar barang 1-10 dengan nama, jumlah, satuan, dan keterangan. Titipan makanan/minuman maksimal sekali per minggu per siswa per grha; uang dan obat wajib dicantumkan pada keterangan. Persetujuan berurutan: Staf Asrama, Kepala Asrama, lalu Wakasek.",
     },
   },
 ];
@@ -394,7 +453,7 @@ export function pendingStatusForRole(role: Role):
     return "PENDING_DORM_HEAD";
   }
 
-  if (role === "WAKASEK_KESISWAAN") {
+  if (role === "WAKASEK_KESISWAAN" || role === "WAKASEK_AKADEMIK") {
     return "PENDING_WAKASEK";
   }
 

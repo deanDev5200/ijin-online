@@ -12,33 +12,27 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth/guards";
+import type { SessionUser } from "@/lib/auth/user-types";
 import { prisma } from "@/lib/db";
 import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
-import { PENDING_STATUSES } from "@/lib/permissions/status";
+import { STAFF_POSITION_LABELS } from "@/lib/permissions/positions";
+import { actionableRequestScopes } from "@/lib/permissions/status";
 import { permissionRequestListSelect } from "@/lib/permissions/queries";
 
 export const metadata: Metadata = {
   title: "Permintaan Izin",
 };
 
-function getDescription(role: string): string {
-  if (role === "PEMBINA") {
-    return "Pengajuan yang menunggu keputusan Anda sebagai Guru penyetuju jenis izin.";
+function getDescription(user: SessionUser): string {
+  if (user.positions.length > 0) {
+    const labels = user.positions
+      .map((position) => STAFF_POSITION_LABELS[position])
+      .join(", ");
+
+    return `Pengajuan yang berada pada tahap persetujuan Anda (${labels}). Persetujuan berjalan berurutan dari Pembina/Matta Pitta hingga Wakasek.`;
   }
 
-  if (role === "STAFF_ASRAMA") {
-    return "Pengajuan yang menunggu keputusan Anda sebagai Staff Pegawai penyetuju jenis izin.";
-  }
-
-  if (role === "STAFF_ASRAMA_TAMBAHAN") {
-    return "Pengajuan yang menunggu keputusan Anda sebagai Staff Asrama penyetuju jenis izin.";
-  }
-
-  if (role === "KEPALA_ASRAMA") {
-    return "Pengajuan yang menunggu keputusan Anda sebagai Kepala Asrama.";
-  }
-
-  return "Pengajuan yang menunggu keputusan Anda sebagai Wakasek Kesiswaan.";
+  return "Pengajuan yang menunggu keputusan Anda sebagai Pembina/Matta Pitta pada tahap pertama persetujuan.";
 }
 
 export default async function PermissionRequestsPage() {
@@ -47,13 +41,12 @@ export default async function PermissionRequestsPage() {
   await syncExpiredPermissionRequests();
 
   const where = {
-    status: { in: [...PENDING_STATUSES] },
     approvals: {
       some: {
-        role: user.role,
         status: "PENDING" as const,
       },
     },
+    OR: actionableRequestScopes(user),
   };
 
   const [requests, total] = await Promise.all([
@@ -72,7 +65,7 @@ export default async function PermissionRequestsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Permintaan Izin"
-        description={getDescription(user.role)}
+        description={getDescription(user)}
       >
         <Badge variant="secondary" className="gap-1.5">
           <ClipboardCheck className="size-3" />
@@ -115,8 +108,8 @@ export default async function PermissionRequestsPage() {
               <div className="min-w-0 flex-1 space-y-1">
                 <CardTitle className="text-sm">Antrean persetujuan</CardTitle>
                 <CardDescription>
-                  Diurutkan dari pengajuan paling lama. Keputusan pertama akan
-                  menyelesaikan pengajuan.
+                  Diurutkan dari pengajuan paling lama. Pengajuan diproses
+                  berurutan sesuai tahap persetujuan yang sedang aktif.
                 </CardDescription>
               </div>
               <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">

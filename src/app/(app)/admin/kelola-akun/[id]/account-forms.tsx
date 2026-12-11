@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import {
   KeyRound,
@@ -21,6 +21,12 @@ import {
 } from "@/lib/accounts/form-state";
 import { INITIAL_PASSWORD } from "@/lib/accounts/username";
 import { ROLE_LABELS } from "@/lib/auth/roles";
+import {
+  STAFF_POSITION_DESCRIPTIONS,
+  STAFF_POSITION_LABELS,
+  STAFF_POSITIONS,
+  type StaffPosition,
+} from "@/lib/permissions/positions";
 
 import {
   deleteAccountAction,
@@ -75,6 +81,7 @@ type AccountDetails = {
   nip: string | null;
   grha: string;
   kelas: string;
+  positions: StaffPosition[];
 };
 
 export function AccountDetailsForm({ account }: { account: AccountDetails }) {
@@ -83,6 +90,17 @@ export function AccountDetailsForm({ account }: { account: AccountDetails }) {
     FormData
   >(updateAccountAction, INITIAL_ACCOUNT_ACTION_STATE);
   const errors = state.fieldErrors;
+  const [positions, setPositions] = useState<string[]>(() =>
+    state.values?.positions ?? account.positions,
+  );
+
+  function togglePosition(position: string) {
+    setPositions((current) =>
+      current.includes(position)
+        ? current.filter((item) => item !== position)
+        : [...current, position],
+    );
+  }
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
@@ -167,19 +185,55 @@ export function AccountDetailsForm({ account }: { account: AccountDetails }) {
           diubah dari halaman ini.
         </p>
       ) : (
-        <div className="space-y-2 sm:max-w-sm">
-          <Label htmlFor="nip">NIP</Label>
-          <Input
-            id="nip"
-            name="nip"
-            defaultValue={state.values?.nip ?? account.nip ?? ""}
-            aria-invalid={Boolean(errors?.nip?.[0])}
-            className="h-10"
-          />
-          <p className="text-xs text-muted-foreground">
-            Boleh dikosongkan untuk akun yang diimpor tanpa NIP.
-          </p>
-          <FieldError message={errors?.nip?.[0]} />
+        <div className="space-y-4">
+          <div className="space-y-2 sm:max-w-sm">
+            <Label htmlFor="nip">NIP</Label>
+            <Input
+              id="nip"
+              name="nip"
+              defaultValue={state.values?.nip ?? account.nip ?? ""}
+              aria-invalid={Boolean(errors?.nip?.[0])}
+              className="h-10"
+            />
+            <p className="text-xs text-muted-foreground">
+              Boleh dikosongkan untuk akun yang diimpor tanpa NIP.
+            </p>
+            <FieldError message={errors?.nip?.[0]} />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Jabatan</Label>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Jabatan bersifat opsional — boleh kosong, satu, atau lebih dari
+              satu. Perubahan di sini langsung menentukan tahap persetujuan yang
+              dapat dijalankan.
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {STAFF_POSITIONS.map((position) => (
+                <label
+                  key={position}
+                  className="flex cursor-pointer items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5"
+                >
+                  <input
+                    type="checkbox"
+                    name="positions"
+                    value={position}
+                    checked={positions.includes(position)}
+                    onChange={() => togglePosition(position)}
+                    className="mt-0.5 size-4 shrink-0 accent-primary"
+                  />
+                  <span className="space-y-0.5">
+                    <span className="block text-sm font-medium">
+                      {STAFF_POSITION_LABELS[position]}
+                    </span>
+                    <span className="block text-xs leading-relaxed text-muted-foreground">
+                      {STAFF_POSITION_DESCRIPTIONS[position]}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
