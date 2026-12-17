@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { formatDateOnly, getTodayInJakarta, toDateOnly } from "./dates";
 import { createRequestNotifications } from "./notifications";
 import { PENDING_STATUSES } from "./status";
-import { getDatabaseNow } from "./time";
+import { getCurrentTime } from "./time";
 
 const EXPIRY_TITLE = "Pengajuan izin habis waktu";
 
@@ -20,7 +20,7 @@ const EXPIRABLE_STATUSES = [...PENDING_STATUSES, "APPROVED"] as const;
  * repeated calls on subsequent page views do not create duplicate notices.
  */
 export const syncExpiredPermissionRequests = cache(async (): Promise<number> => {
-  const now = await getDatabaseNow();
+  const now = getCurrentTime();
   const cutoff = toDateOnly(getTodayInJakarta(now));
 
   const candidates = await prisma.permissionRequest.findMany({

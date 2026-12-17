@@ -128,7 +128,7 @@ function SidebarContent({
   variant?: "desktop" | "mobile";
 }) {
   const pathname = usePathname();
-  const sections = getNavigation(user.role);
+  const sections = getNavigation(user.role, user.positions);
   const mobile = variant === "mobile";
 
   return (
@@ -293,7 +293,7 @@ export function AppShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggingOut, startLogout] = useTransition();
-  const pageTitle = getPageTitle(user.role, pathname);
+  const pageTitle = getPageTitle(user.role, pathname, user.positions);
   const initials = getInitials(user.fullName);
   const notificationLabel = unreadCount
     ? `Notifikasi, ${unreadCount} belum dibaca`

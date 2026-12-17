@@ -2,7 +2,7 @@
 
 A school dormitory permission-request system with a Bahasa Indonesia interface.
 Students choose a permission type; each type has its own form fields, labels,
-guide, and one approver chosen by an admin. Defaults follow _Formulir Ijin Asrama.pdf_ for six
+guide, and approval stages configured by an admin. Defaults follow _Formulir Ijin Asrama.pdf_ for six
 types: Dispensasi Kegiatan Asrama, Kunjungan Keluarga, Izin Keluar Asrama, Izin
 Penggunaan HP, Izin Pulang, and Titipan Siswa.
 
@@ -81,15 +81,15 @@ Prisma schema so a new migration is generated.
 
 With `SEED_DEMO="true"`, the seed creates:
 
-| Role               | Username  | Password |
-| ------------------ | --------- | -------- |
-| Admin              | `admin`   | `123456` |
-| Siswa              | `fauzi`   | `123456` |
-| Siswa              | `lestar`  | `123456` |
-| Pembina            | `wuland`  | `123456` |
-| Staff Asrama       | `pratam`  | `123456` |
-| Kepala Asrama      | `gunawa`  | `123456` |
-| Wakasek Kesiswaan  | `wakase`  | `123456` |
+| Jenis akun | Username | Password |
+| ---------- | -------- | -------- |
+| Admin      | `admin`  | `123456` |
+| Siswa      | `fauzi`  | `123456` |
+| Siswa      | `lestar` | `123456` |
+| Guru       | `wuland` | `123456` |
+| Pegawai    | `pratam` | `123456` |
+| Pegawai    | `gunawa` | `123456` |
+| Pegawai    | `wakase` | `123456` |
 
 All accounts use the initial password `123456` and must complete first-login
 setup: create a personal username (minimum 6 characters) and password. The new
@@ -113,8 +113,9 @@ remain valid until the forced setup replaces them.
 
 ## Request workflow
 
-Roles are `SISWA`, `PEMBINA`, `STAFF_ASRAMA`, `KEPALA_ASRAMA`,
-`WAKASEK_KESISWAAN`, and `ADMIN`.
+Account types are `SISWA`, `GURU`, `PEGAWAI`, and `ADMIN`. Admins assign
+additional positions, such as Wali Kelas, Wakasek Akademik, or Kepala Sekolah,
+to Guru and Pegawai accounts.
 
 - A student creates a request for themselves and optionally other students.
   Kunjungan Keluarga, Izin Pulang, and Titipan Siswa only list the requester, so
@@ -127,26 +128,25 @@ Roles are `SISWA`, `PEMBINA`, `STAFF_ASRAMA`, `KEPALA_ASRAMA`,
   ("pengajuan dapat diajukan paling lambat 1 hari sebelum akan melakukan
   dispensasi"). The dashboard's "Jenis izin & persetujuan" card keeps the list
   collapsed until the "Lihat jenis izin yang tersedia" button is clicked.
-- Each permission type has exactly one approver role. Admins choose the role
-  per type; students never pick a Pembina, Matta Pitta, or any other approver.
-- The configured role uses a shared queue: any active user with that role may
-  decide, and the first decision wins.
-- One approval finishes the request: approve moves it directly to `APPROVED`,
-  reject moves it to `REJECTED`.
+- Approval stages follow the configured sequence and are assigned to positions.
+  Students choose a Pembina or Matta Pitta where required.
+- Requests move to `APPROVED` after every configured stage approves; a rejection
+  stops the approval chain.
 - Rejection requires a note. A requester can cancel while the request is still
   pending.
 - Creation, decision, and cancellation create notifications for the students
   and the configured approvers, using the label captured on the approval row.
 
-## Wakasek monitoring
+## Monitoring and weekly recaps
 
-Wakasek Kesiswaan (`WAKASEK_KESISWAAN`) gets an extra **Pemantauan → Monitoring
-Dispen** page. It pulls every approved or expired request that ended within the
-last seven days and groups the affected students by phase: **Sedang Dispen**
-(active), **Akan Dispen** (approved but not started), and **Sudah Selesai**
-(ended in the last week). Each card shows the student's identity, the start and
-end date/time in WITA, a live countdown, and a progress bar while the
-dispensation is running.
+Guru and Pegawai can monitor all approved student dispensations. Izin
+Penggunaan HP, Kunjungan Keluarga, and Titipan Siswa are excluded. Students can
+end an active dispensation early or submit an extension request that repeats
+the approval chain.
+
+Wali Kelas and Wakasek Akademik can open **Rekap Dispen**. Reports include only
+Dispensasi Kegiatan Asrama and are grouped by Monday-Sunday week. A Wali Kelas
+sees only the class assigned by an admin; Wakasek Akademik sees every class.
 
 ## Admin pages
 
@@ -156,14 +156,15 @@ Administrators (`ADMIN`) manage the system through these pages:
 | ------------------------ | -------------------------------------------------------------- |
 | Dashboard                | Summary of requests, accounts, and pending approvals          |
 | Indeks Izin              | Search, filter, inspect, and export every request              |
-| Kelola Akun              | Create, edit, import, deactivate, and reset account passwords |
-| Pengaturan Perizinan     | Permission types, request rules, and one approver per type     |
+| Kelola Akun              | Create, edit, import, delete, and reset account passwords     |
+| Pengaturan Perizinan     | Permission types, request rules, and approval stages          |
 | Notifikasi               | Account notifications                                         |
 
 ### Kelola Akun
 
-- Student accounts require Nama Lengkap, NIS, Kelas, and Grha. Staff accounts
-  require Nama Lengkap and NIP.
+- Student accounts require Nama Lengkap, NIS, Kelas, and Grha. Guru/Pegawai
+  accounts require Nama Lengkap and NIP. Admins assign staff positions;
+  assigning Wali Kelas also requires a class responsibility.
 - The username is generated automatically from the last word of the full name:
   lowercase, no spaces, at most 6 characters. Collisions get a numeric suffix.
   The initial password for every account is `123456`, stored as a bcrypt hash.
@@ -173,10 +174,11 @@ Administrators (`ADMIN`) manage the system through these pages:
 - Students can add, replace, and remove a profile photo on `/profil` (JPG, PNG,
   or WebP, up to 2 MB). The image is stored in the database as a data URL and is
   never placed in the session token.
-- Identity data can be edited, passwords reset, and accounts deactivated or
-  reactivated. Accounts are never deleted, so request history and approval
-  trails remain intact. Deactivation and password resets end active sessions.
-- Roles cannot be changed after an account is created.
+- Identity data and positions can be edited, passwords reset, and accounts
+  deactivated, reactivated, or deleted individually. A separate bulk action
+  permanently deletes every non-admin account and related records once, then
+  disables itself. Admin accounts are preserved. Deactivation and password
+  resets end active sessions.
 
 ### Excel import
 
@@ -213,10 +215,11 @@ approval deadline are marked as overdue.
   These settings drive the student form and are re-validated on submit.
 - **Jenis izin**: create, edit, and deactivate permission types. At least one
   type must stay active. Deactivated types remain on historical requests.
-- **Konfigurasi per jenis izin**: for each type, choose exactly one approver
-  role (Pembina, Staff Asrama, Kepala Asrama, or Wakasek Kesiswaan), plus the
-  displayed/required form fields, custom field labels, the approver label, and
-  the form guide shown to students. Changes apply to new requests; historical
+- **Konfigurasi per jenis izin**: configure ordered approval positions
+  (Staf Asrama, Kepala Asrama, Wakasek Akademik, or Wakasek Kesiswaan), plus the
+  displayed/required form fields, custom field labels, approval labels, and the
+  form guide shown to students. Changes apply to new requests; historical
   approval labels are kept on each request.
-- **Penyetuju izin**: every request has one approval row. Any active user with
-  the configured role can decide, and the first decision finishes the request.
+- **Penyetuju izin**: requests have an approval row per configured stage. An
+  active account holding the matching position can decide the current stage;
+  approval proceeds to the next stage until the chain is complete.

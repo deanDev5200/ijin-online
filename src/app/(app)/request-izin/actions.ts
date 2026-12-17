@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireRole } from "@/lib/auth/guards";
+import { STAFF_ROLES } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
 import {
   addDaysToDateOnly,
   countDaysInclusive,
   formatDateRange,
   formatDateOnly,
+  getCurrentTimeInJakarta,
   getTodayInJakarta,
   toDateOnly,
 } from "@/lib/permissions/dates";
@@ -18,6 +20,9 @@ import {
   approvalLabel,
   getPermissionTypeConfig,
   hasField,
+  isApprovalRole,
+  pendingStatusForRole,
+  positionForApprovalRole,
   requiresSingleStudent,
 } from "@/lib/permissions/config";
 import {
@@ -28,7 +33,7 @@ import {
   type PermissionRequestFormState,
   type PermissionRequestFormValues,
 } from "@/lib/permissions/form-state";
-import { createRequestNotifications } from "@/lib/permissions/notifications";
+import { createRequestNotifications, getActiveUserIdsByPosition } from "@/lib/permissions/notifications";
 import { getPermissionSettings } from "@/lib/permissions/settings";
 import { createPermissionSchema } from "@/lib/validations/permission";
 
@@ -42,7 +47,8 @@ export async function createPermissionRequestAction(
   _previousState: PermissionRequestFormState,
   formData: FormData,
 ): Promise<PermissionRequestFormState> {
-  const user = await requireRole("SISWA");
+  const user = await requireRole("SISWA", ...STAFF_ROLES);
+  const isStaff = user.role !== "SISWA";
 
   const rawStudentIds = formData
     .getAll("studentIds")
@@ -78,9 +84,11 @@ export async function createPermissionRequestAction(
   }
 
   const config = getPermissionTypeConfig(type);
-  const studentIds = requiresSingleStudent(config)
-    ? [user.id]
-    : Array.from(new Set([user.id, ...rawStudentIds]));
+  const studentIds = isStaff
+    ? Array.from(new Set(rawStudentIds.filter((id) => id !== user.id)))
+    : requiresSingleStudent(config)
+      ? [user.id]
+      : Array.from(new Set([user.id, ...rawStudentIds]));
   const depositItems = readDepositItemsFormData(formData);
   const today = getTodayInJakarta();
   const needsRange = hasField(config, "endDate");
@@ -92,7 +100,7 @@ export async function createPermissionRequestAction(
 
   const values: PermissionRequestFormValues = {
     typeId: type.id,
-    mentorId: getFormValue(formData, "mentorId"),
+    mentorId: isStaff ? "" : getFormValue(formData, "mentorId"),
     purpose: hasField(config, "purpose")
       ? getFormValue(formData, "purpose")
       : `Pengajuan ${type.name}`,
@@ -121,7 +129,10 @@ export async function createPermissionRequestAction(
       : "",
   };
 
-  const parsed = createPermissionSchema(config).safeParse(values);
+  const parsed = createPermissionSchema(config, {
+    requireMentor: !isStaff,
+    requireStudents: !isStaff,
+  }).safeParse(values);
 
   if (!parsed.success) {
     return {
@@ -136,31 +147,33 @@ export async function createPermissionRequestAction(
   const settings = await getPermissionSettings();
   const earliestStart = addDaysToDateOnly(today, settings.minLeadDays);
 
-  const mentor = await prisma.user.findFirst({
-    where: {
-      id: data.mentorId,
-      isActive: true,
-      role: { notIn: ["SISWA", "ADMIN"] },
-      ...(config.mentorRole === "MATTA_PITTA"
-        ? { positions: { some: { position: "MATTA_PITTA" } } }
-        : {}),
-    },
-    select: {
-      id: true,
-      fullName: true,
-      role: true,
-    },
-  });
+  const mentor = isStaff
+    ? null
+    : await prisma.user.findFirst({
+        where: {
+          id: data.mentorId,
+          isActive: true,
+          role: { notIn: ["SISWA", "ADMIN"] },
+          ...(config.mentorRole === "MATTA_PITTA"
+            ? { positions: { some: { position: "MATTA_PITTA" } } }
+            : {}),
+        },
+        select: {
+          id: true,
+          fullName: true,
+          role: true,
+        },
+      });
 
   const mentorLabel =
     config.mentorRole === "MATTA_PITTA" ? "Matta Pitta" : "Pembina";
 
-  if (!mentor) {
+  if (!isStaff && !mentor) {
     return {
       status: "error",
       message: `${mentorLabel} yang dipilih tidak valid.`,
       fieldErrors: {
-        mentorId: [`Pilih ${mentorLabel} yang aktif dan terdaftar.`],
+        mentorId: [`Pilih ${mentorLabel} non-siswa yang aktif dan terdaftar.`],
       },
       values,
     };
@@ -181,6 +194,29 @@ export async function createPermissionRequestAction(
     };
   }
 
+  const nowTime = getCurrentTimeInJakarta();
+  const startTimeValue = hasField(config, "departureTime")
+    ? data.departureTime
+    : hasField(config, "time")
+      ? data.startTime
+      : "";
+  const startTimeField = hasField(config, "departureTime")
+    ? "departureTime"
+    : "startTime";
+
+  if (startTimeValue && data.startDate === today && startTimeValue < nowTime) {
+    return {
+      status: "error",
+      message: "Waktu yang dipilih sudah lewat.",
+      fieldErrors: {
+        [startTimeField]: [
+          "Waktu mulai/pulang tidak boleh sudah lewat. Pilih waktu yang masih akan datang.",
+        ],
+      },
+      values,
+    };
+  }
+
   if (countDaysInclusive(data.startDate, data.endDate) > settings.maxRangeDays) {
     return {
       status: "error",
@@ -194,17 +230,31 @@ export async function createPermissionRequestAction(
     };
   }
 
-  const students = await prisma.user.findMany({
-    where: {
-      id: { in: data.studentIds },
-      role: "SISWA",
-      isActive: true,
-    },
-    select: {
-      id: true,
-      fullName: true,
-    },
-  });
+  const students = isStaff
+    ? data.studentIds.length > 0
+      ? await prisma.user.findMany({
+          where: {
+            id: { in: data.studentIds },
+            role: "SISWA",
+            isActive: true,
+          },
+          select: {
+            id: true,
+            fullName: true,
+          },
+        })
+      : []
+    : await prisma.user.findMany({
+        where: {
+          id: { in: data.studentIds },
+          role: "SISWA",
+          isActive: true,
+        },
+        select: {
+          id: true,
+          fullName: true,
+        },
+      });
 
   if (students.length !== data.studentIds.length) {
     return {
@@ -227,27 +277,45 @@ export async function createPermissionRequestAction(
   const storedEndTime = hasField(config, "returnTime")
     ? data.returnTime
     : data.endTime;
-  // Urutan persetujuan selalu dimulai dari Pembina/Matta Pitta yang dipilih,
-  // lalu Staf Asrama, Kepala Asrama, dan terakhir Wakasek.
+  // Tenaga kependidikan tidak memerlukan Pembina/Matta Pitta. Pengajuan mereka
+  // langsung masuk ke tahap jabatan berikutnya. Tahap yang dipegang pemohon
+  // sendiri dilewati agar pengajuan tidak menunggu persetujuan diri sendiri.
+  const staffApprovalRoles = isStaff
+    ? config.approvalRoles.filter((role) => {
+        const position = positionForApprovalRole(role);
+
+        return !position || !user.positions.includes(position);
+      })
+    : config.approvalRoles;
+
   const approvalSteps = [
-    {
-      role: "PEMBINA" as const,
-      label: mentorLabel,
-      approverId: mentor.id,
-    },
-    ...config.approvalRoles.map((role) => ({
+    ...(!isStaff && mentor
+      ? [
+          {
+            role: "PEMBINA" as const,
+            label: mentorLabel,
+            approverId: mentor.id,
+          },
+        ]
+      : []),
+    ...staffApprovalRoles.map((role) => ({
       role,
       label: approvalLabel(config, role),
       approverId: null,
     })),
   ];
 
+  const firstApproval = approvalSteps[0] ?? null;
+  const initialStatus = firstApproval
+    ? pendingStatusForRole(firstApproval.role) ?? "APPROVED"
+    : "APPROVED";
+
   const request = await prisma.$transaction(async (tx) => {
     const created = await tx.permissionRequest.create({
       data: {
         typeId: type.id,
         requesterId: user.id,
-        mentorId: mentor.id,
+        mentorId: mentor?.id ?? null,
         purpose: data.purpose,
         place: data.place,
         startDate,
@@ -260,30 +328,55 @@ export async function createPermissionRequestAction(
         depositItems: hasField(config, "depositItems")
           ? serializeDepositItems(data.depositItems)
           : null,
-        status: "PENDING_MENTOR",
-        students: {
-          create: data.studentIds.map((studentId) => ({
-            studentId,
-            isRequester: studentId === user.id,
-          })),
-        },
-        approvals: {
-          create: approvalSteps.map((step, index) => ({
-            step: index + 1,
-            role: step.role,
-            label: step.label,
-            approverId: step.approverId,
-            status: "PENDING",
-          })),
-        },
+        status: initialStatus,
+        students:
+          data.studentIds.length > 0
+            ? {
+                create: data.studentIds.map((studentId) => ({
+                  studentId,
+                  isRequester: studentId === user.id,
+                })),
+              }
+            : undefined,
+        ...(approvalSteps.length > 0
+          ? {
+              approvals: {
+                create: approvalSteps.map((step, index) => ({
+                  step: index + 1,
+                  role: step.role,
+                  label: step.label,
+                  approverId: step.approverId,
+                  status: "PENDING" as const,
+                })),
+              },
+            }
+          : {}),
       },
       select: {
         id: true,
       },
     });
 
+    const firstRecipientIds = new Set<string>();
+
+    if (firstApproval) {
+      if (firstApproval.approverId) {
+        firstRecipientIds.add(firstApproval.approverId);
+      } else if (isApprovalRole(firstApproval.role)) {
+        const position = positionForApprovalRole(firstApproval.role);
+
+        if (position) {
+          for (const userId of await getActiveUserIdsByPosition(tx, position)) {
+            firstRecipientIds.add(userId);
+          }
+        }
+      }
+    }
+
+    const firstLabel = firstApproval?.label ?? null;
+
     await createRequestNotifications(tx, [
-      ...(mentor.id !== user.id
+      ...(mentor && mentor.id !== user.id
         ? [
             {
               userId: mentor.id,
@@ -293,10 +386,20 @@ export async function createPermissionRequestAction(
             },
           ]
         : []),
+      ...[...firstRecipientIds]
+        .filter((userId) => userId !== user.id && userId !== mentor?.id)
+        .map((userId) => ({
+          userId,
+          title: "Permintaan izin menunggu keputusan Anda",
+          message: `Pengajuan "${data.purpose}" dari ${user.fullName} menunggu keputusan Anda${firstLabel ? ` sebagai ${firstLabel}` : ""}.`,
+          requestId: created.id,
+        })),
       {
         userId: user.id,
         title: "Pengajuan izin terkirim",
-        message: `Pengajuan "${data.purpose}" berhasil dikirim dan menunggu keputusan dari ${mentorLabel} ${mentor.fullName}.`,
+        message: firstApproval
+          ? `Pengajuan "${data.purpose}" berhasil dikirim dan menunggu keputusan ${firstLabel}.`
+          : `Pengajuan "${data.purpose}" berhasil dikirim dan langsung disetujui.`,
         requestId: created.id,
       },
       ...students

@@ -17,7 +17,6 @@ import { PermissionWorkflowError } from "@/lib/permissions/errors";
 import {
   createRequestNotifications,
   getActiveUserIdsByPosition,
-  getActiveUserIdsByRole,
 } from "@/lib/permissions/notifications";
 import {
   getNextPendingApproval,
@@ -218,8 +217,8 @@ export async function decidePermissionAction(
       const finalRecipientIds = new Set<string>([
         ...studentIds,
         request.requesterId,
-        ...(await getActiveUserIdsByRole(tx, "KEPALA_ASRAMA")),
-        ...(await getActiveUserIdsByRole(tx, "STAFF_ASRAMA_TAMBAHAN")),
+        ...(await getActiveUserIdsByPosition(tx, "KEPALA_ASRAMA")),
+        ...(await getActiveUserIdsByPosition(tx, "STAF_ASRAMA")),
       ]);
 
       await createRequestNotifications(

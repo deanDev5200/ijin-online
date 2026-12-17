@@ -88,6 +88,7 @@ export default async function AccountDetailPage({
         select: {
           nip: true,
           canBeMentor: true,
+          homeroomClass: true,
         },
       },
       positions: {
@@ -210,6 +211,7 @@ export default async function AccountDetailPage({
                 username: account.username,
                 nis: account.studentProfile?.nis ?? "",
                 nip: account.staffProfile?.nip ?? "",
+                homeroomClass: account.staffProfile?.homeroomClass ?? "",
                 grha: account.studentProfile?.grha ?? "",
                 kelas: account.studentProfile?.kelas ?? "",
                 positions: account.positions.map((entry) => entry.position),
@@ -267,11 +269,12 @@ export default async function AccountDetailPage({
         </div>
       </div>
 
-      {account.role === "PEMBINA" ? (
+      {account.staffProfile?.canBeMentor ? (
         <div className="flex items-start gap-2.5 rounded-lg border border-blue-200/70 bg-blue-50/60 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
           <p>
-            Untuk mengatur apakah akun ini dapat dipilih pada pengajuan siswa,
+            Akun ini dapat dipilih sebagai Pembina/Matta Pitta pada pengajuan
+            siswa. Untuk mengubahnya,
             buka{" "}
             <Link
               href="/admin/pengaturan-perizinan"

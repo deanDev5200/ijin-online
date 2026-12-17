@@ -1,4 +1,4 @@
-import type { Role } from "../../generated/prisma/enums";
+import type { ApprovalRole as DatabaseApprovalRole } from "../../generated/prisma/enums";
 import type { StaffPosition } from "./positions";
 
 /**
@@ -68,6 +68,11 @@ export const PERMISSION_FIELDS = [
 ] as const;
 
 export type PermissionField = (typeof PERMISSION_FIELDS)[number];
+
+export const SCHOOL_ACTIVITY_TYPE_NAMES = [
+  "Dispensasi Kegiatan Sekolah",
+] as const;
+export const SCHOOL_ACTIVITY_DISPLAY_NAME = "Dispensasi Kegiatan Sekolah";
 
 export const DEFAULT_APPROVAL_ROLES: ApprovalRole[] = [
   "STAFF_ASRAMA_TAMBAHAN",
@@ -435,7 +440,7 @@ export function isPermissionFieldList(value: unknown): value is PermissionField[
   );
 }
 
-export function pendingStatusForRole(role: Role):
+export function pendingStatusForRole(role: DatabaseApprovalRole):
   | "PENDING_MENTOR"
   | "PENDING_DORM_STAFF"
   | "PENDING_DORM_HEAD"
@@ -445,7 +450,7 @@ export function pendingStatusForRole(role: Role):
     return "PENDING_MENTOR";
   }
 
-  if (role === "STAFF_ASRAMA" || role === "STAFF_ASRAMA_TAMBAHAN") {
+  if (role === "STAFF_ASRAMA_TAMBAHAN") {
     return "PENDING_DORM_STAFF";
   }
 

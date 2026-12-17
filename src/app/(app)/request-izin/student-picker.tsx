@@ -17,10 +17,12 @@ export function StudentPicker({
   students,
   requesterId,
   initialSelectedIds = [],
+  requesterIncluded = true,
 }: {
   students: SelectableStudent[];
   requesterId: string;
   initialSelectedIds?: string[];
+  requesterIncluded?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
@@ -143,8 +145,8 @@ export function StudentPicker({
           {trimmedQuery || selectedStudents.length > 0 ? (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <UsersRound className="size-3.5" />
-              {selectedIds.length} siswa lain dipilih. Anda selalu tercantum
-              sebagai pengaju.
+              {selectedIds.length} siswa dipilih.
+              {requesterIncluded ? " Anda selalu tercantum sebagai pengaju." : ""}
             </p>
           ) : null}
         </>

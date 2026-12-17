@@ -19,7 +19,7 @@ export default async function CreateAccountPage() {
     <div className="space-y-6">
       <PageHeader
         title="Tambah Akun"
-        description="Buat akun baru untuk siswa atau tenaga kependidikan asrama. Password awal wajib diganti saat login pertama."
+        description="Buat akun Siswa, Guru, atau Pegawai. Password awal wajib diganti saat login pertama."
       >
         <Button variant="outline" asChild>
           <Link href="/admin/kelola-akun">

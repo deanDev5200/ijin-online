@@ -48,11 +48,19 @@ export const depositItemSchema = z.object({
  * The base form is permissive; required fields are decided by the selected
  * permission type so every form follows its configured PDF template.
  */
-export function createPermissionSchema(config: PermissionTypeConfig) {
+export function createPermissionSchema(
+  config: PermissionTypeConfig,
+  options: { requireMentor?: boolean; requireStudents?: boolean } = {},
+) {
+  const requireMentor = options.requireMentor ?? true;
+  const requireStudents = options.requireStudents ?? true;
+
   return z
     .object({
       typeId: z.string().min(1, "Pilih jenis izin."),
-      mentorId: z.string().min(1, "Pilih Pembina / Matta Pitta yang terlibat."),
+      mentorId: requireMentor
+        ? z.string().min(1, "Pilih Pembina / Matta Pitta yang terlibat.")
+        : z.string(),
       dateMode: z.enum(["single", "range"]),
       purpose: z.string().trim().max(200, "Keterangan maksimal 200 karakter."),
       place: z.string().trim().max(150, "Tempat maksimal 150 karakter."),
@@ -63,9 +71,9 @@ export function createPermissionSchema(config: PermissionTypeConfig) {
       departureTime: z.string(),
       returnTime: z.string(),
       depositItems: z.array(depositItemSchema).max(10, "Maksimal 10 barang."),
-      studentIds: z
-        .array(z.string().min(1))
-        .min(1, "Pilih minimal satu siswa."),
+      studentIds: requireStudents
+        ? z.array(z.string().min(1)).min(1, "Pilih minimal satu siswa.")
+        : z.array(z.string().min(1)),
       visitorName: z
         .string()
         .trim()

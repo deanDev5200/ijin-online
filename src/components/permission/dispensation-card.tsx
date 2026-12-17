@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   CalendarClock,
   CalendarDays,
@@ -146,9 +147,11 @@ function TimeBlock({
 export function DispensationCard({
   entry,
   now,
+  footerAction,
 }: {
   entry: DispensationEntry;
   now: Date;
+  footerAction?: ReactNode;
 }) {
   const phase = getDispensationPhase(entry.start, entry.end, now);
   const style = phaseStyles[phase];
@@ -286,6 +289,10 @@ export function DispensationCard({
           </span>
         ) : null}
       </div>
+
+      {footerAction ? (
+        <div className="mt-3 flex justify-end">{footerAction}</div>
+      ) : null}
     </article>
   );
 }

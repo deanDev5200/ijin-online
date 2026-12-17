@@ -37,7 +37,7 @@ import { prisma } from "@/lib/db";
 import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import { getActivePermissionTypes } from "@/lib/permissions/settings";
 import { PENDING_STATUSES, actionableRequestScopes } from "@/lib/permissions/status";
-import { getDatabaseNow } from "@/lib/permissions/time";
+import { getCurrentTime } from "@/lib/permissions/time";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -267,6 +267,18 @@ function getQuickActions(role: AppRole): QuickAction[] {
 
   return [
     {
+      href: "/request-izin",
+      label: "Ajukan Izin",
+      description: "Ajukan dispensasi untuk diri Anda",
+      icon: ClipboardPlus,
+    },
+    {
+      href: "/riwayat-request",
+      label: "Riwayat Izin",
+      description: "Lihat pengajuan dan statusnya",
+      icon: ScrollText,
+    },
+    {
       href: "/permintaan-izin",
       label: "Permintaan Izin",
       description: "Tinjau pengajuan yang menunggu",
@@ -318,7 +330,7 @@ export default async function DashboardPage({
   const user = await requireAppUser();
   const params = await searchParams;
   await syncExpiredPermissionRequests();
-  const now = await getDatabaseNow();
+  const now = getCurrentTime();
   const [stats, permissionTypes] = await Promise.all([
     getStats(user),
     getActivePermissionTypes(),
@@ -331,7 +343,7 @@ export default async function DashboardPage({
     ? "gunakanlah dispensasi sebaik mungkin, dan semoga mendapatkan hasil yang maksimal"
     : user.role === "ADMIN"
       ? "Kelola akun dan pantau seluruh perizinan asrama."
-      : "Tinjau permintaan izin yang menunggu keputusan Anda.";
+      : "Ajukan dispensasi untuk diri Anda atau tinjau permintaan izin yang menunggu keputusan Anda.";
 
   return (
     <div className="space-y-6">

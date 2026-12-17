@@ -32,12 +32,12 @@ import {
   generateUsername,
   INITIAL_PASSWORD,
 } from "@/lib/accounts/username";
+import { useFormResetKey } from "@/lib/use-form-reset-key";
 import { cn } from "@/lib/utils";
 import {
   STAFF_POSITION_DESCRIPTIONS,
   STAFF_POSITION_LABELS,
   STAFF_POSITIONS,
-  defaultPositionsForRole,
 } from "@/lib/permissions/positions";
 
 import { createAccountAction } from "../actions";
@@ -75,24 +75,23 @@ export function AccountCreateForm() {
     AccountActionState,
     FormData
   >(createAccountAction, INITIAL_ACCOUNT_ACTION_STATE);
-  const [kind, setKind] = useState<"SISWA" | "STAFF">(() =>
-    state.values?.role && state.values.role !== "SISWA" ? "STAFF" : "SISWA",
+  const [kind, setKind] = useState<"SISWA" | "GURU" | "PEGAWAI">(() =>
+    state.values?.role === "GURU" || state.values?.role === "PEGAWAI"
+      ? state.values.role
+      : "SISWA",
   );
   const [fullName, setFullName] = useState(state.values?.fullName ?? "");
 
   const errors = state.fieldErrors;
   const usernamePreview = fullName.trim()
-    ? kind === "STAFF"
+    ? kind !== "SISWA"
       ? generateStaffUsername(fullName)
       : generateUsername(fullName)
     : "—";
-  const staffRole =
-    state.values?.role && state.values.role !== "SISWA"
-      ? state.values.role
-      : "PEMBINA";
   const [positions, setPositions] = useState<string[]>(() =>
-    state.values?.positions ?? defaultPositionsForRole(staffRole),
+    state.values?.positions ?? [],
   );
+  const formKey = useFormResetKey(state);
 
   function togglePosition(position: string) {
     setPositions((current) =>
@@ -103,18 +102,16 @@ export function AccountCreateForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form key={formKey} action={formAction} className="space-y-6" noValidate>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <UserRoundCog className="size-4 text-primary" />
             Jenis akun
           </CardTitle>
-          <CardDescription>
-            Pilih apakah akun ini untuk siswa atau tenaga kependidikan asrama.
-          </CardDescription>
+          <CardDescription>Pilih jenis akun utama.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        <CardContent className="grid gap-3 sm:grid-cols-3">
           <label
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
@@ -143,56 +140,54 @@ export function AccountCreateForm() {
           <label
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
-              kind === "STAFF" && "border-primary bg-primary/5",
+              kind === "GURU" && "border-primary bg-primary/5",
             )}
           >
             <input
               type="radio"
               name="accountKind"
-              value="STAFF"
-              checked={kind === "STAFF"}
-              onChange={() => setKind("STAFF")}
+              value="GURU"
+              checked={kind === "GURU"}
+              onChange={() => setKind("GURU")}
               className="mt-1 accent-primary"
             />
             <span className="space-y-1">
               <span className="flex items-center gap-2 text-sm font-medium">
                 <ShieldCheck className="size-4 text-primary" />
-                Tenaga kependidikan
+                Guru
               </span>
               <span className="block text-xs leading-relaxed text-muted-foreground">
-                Pembina, Pegawai, Staff Asrama, Kepala Asrama, Wakasek
-                Kesiswaan, Guru, Wakasek Akademik, atau Kepala Sekolah. NIP wajib
-                diisi saat menambah akun manual.
+                Akun guru. Jabatan tambahan dapat ditetapkan oleh admin.
               </span>
             </span>
           </label>
 
-          {kind === "SISWA" ? (
-            <input type="hidden" name="role" value="SISWA" />
-          ) : (
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="role">Peran</Label>
-              <select
-                id="role"
-                name="role"
-                defaultValue={staffRole}
-                onChange={(event) =>
-                  setPositions(defaultPositionsForRole(event.target.value))
-                }
-                className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
-              >
-                <option value="PEMBINA">Pembina / Pendamping</option>
-                <option value="STAFF_ASRAMA">Pegawai</option>
-                <option value="STAFF_ASRAMA_TAMBAHAN">Staff Asrama</option>
-                <option value="KEPALA_ASRAMA">Kepala Asrama</option>
-                <option value="WAKASEK_KESISWAAN">Wakasek Kesiswaan</option>
-                <option value="GURU">Guru</option>
-                <option value="WAKASEK_AKADEMIK">Wakasek Akademik</option>
-                <option value="KEPALA_SEKOLAH">Kepala Sekolah</option>
-              </select>
-              <FieldError message={errors?.role?.[0]} />
-            </div>
-          )}
+          <label
+            className={cn(
+              "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
+              kind === "PEGAWAI" && "border-primary bg-primary/5",
+            )}
+          >
+            <input
+              type="radio"
+              name="accountKind"
+              value="PEGAWAI"
+              checked={kind === "PEGAWAI"}
+              onChange={() => setKind("PEGAWAI")}
+              className="mt-1 accent-primary"
+            />
+            <span className="space-y-1">
+              <span className="flex items-center gap-2 text-sm font-medium">
+                <ShieldCheck className="size-4 text-primary" />
+                Pegawai
+              </span>
+              <span className="block text-xs leading-relaxed text-muted-foreground">
+                Akun pegawai. Jabatan tambahan dapat ditetapkan oleh admin.
+              </span>
+            </span>
+          </label>
+
+          <input type="hidden" name="role" value={kind} />
         </CardContent>
       </Card>
 
@@ -235,7 +230,7 @@ export function AccountCreateForm() {
                 {usernamePreview}
               </div>
               <p className="text-xs text-muted-foreground">
-                {kind === "STAFF"
+                {kind !== "SISWA"
                   ? "Diambil dari dua kata pertama nama (tanpa awalan I/Ni), huruf kecil, maksimal 9 karakter. Contoh: Gede Sucipta, S.Pd → gedesucip."
                   : "Diambil dari kata terakhir nama, huruf kecil, maksimal 6 karakter."}{" "}
                 Jika bentrok, angka unik ditambahkan otomatis.
@@ -335,6 +330,21 @@ export function AccountCreateForm() {
                     </label>
                   ))}
                 </div>
+                {positions.includes("WALI_KELAS") ? (
+                  <div className="space-y-2 sm:max-w-sm">
+                    <Label htmlFor="homeroomClass">Kelas tanggung jawab</Label>
+                    <Input
+                      id="homeroomClass"
+                      name="homeroomClass"
+                      defaultValue={state.values?.homeroomClass ?? ""}
+                      placeholder="cth. X IPA 1"
+                      required
+                      aria-invalid={Boolean(errors?.homeroomClass?.[0])}
+                      className="h-10"
+                    />
+                    <FieldError message={errors?.homeroomClass?.[0]} />
+                  </div>
+                ) : null}
               </div>
             </div>
           )}

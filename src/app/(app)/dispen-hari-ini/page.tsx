@@ -12,7 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { requireRole } from "@/lib/auth/guards";
+import { redirect } from "next/navigation";
+import { requireAppUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import {
   getDispensationPhase,
@@ -20,19 +21,25 @@ import {
   getTodayInSchool,
   type DispensationEntry,
 } from "@/lib/permissions/dispensation";
-import { getDatabaseNow } from "@/lib/permissions/time";
+import { getCurrentTime } from "@/lib/permissions/time";
 import { toDateOnly } from "@/lib/permissions/dates";
+import {
+  SCHOOL_ACTIVITY_DISPLAY_NAME,
+  SCHOOL_ACTIVITY_TYPE_NAMES,
+} from "@/lib/permissions/config";
 
 export const metadata: Metadata = {
   title: "Dispen Hari Ini",
 };
 
-const SCHOOL_ACTIVITY_TYPE = "Dispensasi Kegiatan Asrama";
-
 export default async function TodayDispensationPage() {
-  await requireRole("WALI_KELAS", "ADMIN", "KEPALA_ASRAMA");
+  const user = await requireAppUser();
 
-  const now = await getDatabaseNow();
+  if (user.role !== "ADMIN" && !user.positions.includes("WALI_KELAS")) {
+    redirect("/dashboard");
+  }
+
+  const now = getCurrentTime();
   const today = getTodayInSchool(now);
   const todayDate = toDateOnly(today);
 
@@ -41,7 +48,7 @@ export default async function TodayDispensationPage() {
       status: "APPROVED",
       startDate: { lte: todayDate },
       endDate: { gte: todayDate },
-      type: { name: SCHOOL_ACTIVITY_TYPE },
+      type: { name: { in: [...SCHOOL_ACTIVITY_TYPE_NAMES] } },
     },
     select: {
       id: true,
@@ -57,6 +64,7 @@ export default async function TodayDispensationPage() {
       students: {
         select: {
           isRequester: true,
+          endedAt: true,
           student: {
             select: {
               id: true,
@@ -75,8 +83,22 @@ export default async function TodayDispensationPage() {
 
   const entries: DispensationEntry[] = requests.flatMap((request) => {
     const start = getSchoolDateTime(request.startDate, request.startTime);
-    const end = getSchoolDateTime(request.endDate, request.endTime);
-    return request.students.map(({ student, isRequester }) => ({
+    const plannedEnd = getSchoolDateTime(request.endDate, request.endTime);
+    return request.students.map(({ student, isRequester, endedAt }) => {
+      const end = endedAt ?? plannedEnd;
+      const endDate = endedAt
+        ? toDateOnly(getTodayInSchool(endedAt))
+        : request.endDate;
+      const endTime = endedAt
+        ? new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Makassar",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          }).format(endedAt)
+        : request.endTime;
+
+      return {
       key: `${request.id}:${student.id}`,
       requestId: request.id,
       studentId: student.id,
@@ -89,15 +111,16 @@ export default async function TodayDispensationPage() {
       purpose: request.purpose,
       place: request.place,
       startDate: request.startDate,
-      endDate: request.endDate,
+      endDate,
       startTime: request.startTime,
-      endTime: request.endTime,
+      endTime,
       start,
       end,
       requesterName: request.requester.fullName,
       isRequester,
       status: request.status,
-    }));
+      };
+    });
   });
 
   const active = entries.filter(
@@ -120,7 +143,7 @@ export default async function TodayDispensationPage() {
     <div className="space-y-6">
       <PageHeader
         title="Dispen Hari Ini"
-        description={`Daftar siswa yang dispen hari ini untuk ${SCHOOL_ACTIVITY_TYPE.toLowerCase()}.`}
+        description={`Daftar siswa yang dispen hari ini untuk ${SCHOOL_ACTIVITY_DISPLAY_NAME.toLowerCase()}.`}
       >
         <Badge variant="secondary" className="h-7 gap-1.5 px-3">
           <CalendarCheck2 className="size-3.5" />

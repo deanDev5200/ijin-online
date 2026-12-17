@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Bell, BellOff, CheckCheck, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  BellOff,
+  CheckCheck,
+  CheckCircle2,
+  Clock3,
+  Info,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +60,57 @@ function getNotificationHref(
   }
 
   return null;
+}
+
+function getNotificationVisual(title: string, message: string) {
+  const text = `${title} ${message}`.toLowerCase();
+
+  if (text.includes("ditolak")) {
+    return {
+      Icon: XCircle,
+      wrap: "bg-red-100 text-red-600 ring-1 ring-red-200",
+      unreadWrap:
+        "bg-red-600 text-white shadow-[0_8px_18px_-12px_rgba(220,38,38,0.9)] ring-1 ring-red-400/40",
+    };
+  }
+
+  if (text.includes("disetujui")) {
+    return {
+      Icon: CheckCircle2,
+      wrap: "bg-emerald-100 text-emerald-600 ring-1 ring-emerald-200",
+      unreadWrap:
+        "bg-emerald-600 text-white shadow-[0_8px_18px_-12px_rgba(5,150,105,0.9)] ring-1 ring-emerald-400/40",
+    };
+  }
+
+  if (text.includes("dibatalkan") || text.includes("kedaluwarsa")) {
+    return {
+      Icon: Info,
+      wrap: "bg-orange-100 text-orange-600 ring-1 ring-orange-200",
+      unreadWrap:
+        "bg-orange-500 text-white shadow-[0_8px_18px_-12px_rgba(249,115,22,0.9)] ring-1 ring-orange-400/40",
+    };
+  }
+
+  if (
+    text.includes("menunggu") ||
+    text.includes("dipilih sebagai") ||
+    text.includes("terkirim")
+  ) {
+    return {
+      Icon: Clock3,
+      wrap: "bg-amber-100 text-amber-700 ring-1 ring-amber-200",
+      unreadWrap:
+        "bg-amber-500 text-white shadow-[0_8px_18px_-12px_rgba(245,158,11,0.9)] ring-1 ring-amber-400/40",
+    };
+  }
+
+  return {
+    Icon: Bell,
+    wrap: "bg-blue-50 text-blue-500 ring-1 ring-blue-200/70",
+    unreadWrap:
+      "bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25",
+  };
 }
 
 export default async function NotificationsPage() {
@@ -144,6 +205,11 @@ export default async function NotificationsPage() {
                   user.role,
                   notification.requestId,
                 );
+                const visual = getNotificationVisual(
+                  notification.title,
+                  notification.message,
+                );
+                const Icon = visual.Icon;
 
                 return (
                   <li
@@ -156,12 +222,10 @@ export default async function NotificationsPage() {
                     <div
                       className={cn(
                         "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                        notification.isRead
-                          ? "bg-blue-50 text-blue-500 ring-1 ring-blue-200/70"
-                          : "bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25",
+                        notification.isRead ? visual.wrap : visual.unreadWrap,
                       )}
                     >
-                      <Bell className="size-4" />
+                      <Icon className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

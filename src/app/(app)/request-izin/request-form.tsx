@@ -41,6 +41,7 @@ import {
   INITIAL_PERMISSION_REQUEST_FORM_STATE,
   type PermissionRequestFormState,
 } from "@/lib/permissions/form-state";
+import { useFormResetKey } from "@/lib/use-form-reset-key";
 
 import { createPermissionRequestAction } from "./actions";
 import { DepositItemsField } from "./deposit-items-field";
@@ -54,6 +55,9 @@ type Requester = {
   id: string;
   fullName: string;
   avatarUrl: string | null;
+  role: string;
+  roleLabel: string;
+  nip: string | null;
   nis: string | null;
   kelas: string | null;
   grha: string | null;
@@ -160,17 +164,26 @@ export function PermissionRequestForm({
     PermissionRequestFormState,
     FormData
   >(createPermissionRequestAction, INITIAL_PERMISSION_REQUEST_FORM_STATE);
+  const formKey = useFormResetKey(state);
 
   const initialTypeId =
     state.values?.typeId ??
     (types.length === 1 ? types[0]?.id ?? "" : "");
   const [typeId, setTypeId] = useState(initialTypeId);
   const mentorId = state.values?.mentorId ?? "";
+  const isStaff = requester.role !== "SISWA";
 
   const errors = state.fieldErrors;
-  const requesterMeta = [requester.nis, requester.kelas, requester.grha]
-    .filter(Boolean)
-    .join(" · ");
+  const requesterMeta = isStaff
+    ? [
+        requester.roleLabel,
+        requester.nip ? `NIP ${requester.nip}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : [requester.nis, requester.kelas, requester.grha]
+        .filter(Boolean)
+        .join(" · ");
   const earliestStart = addDaysToDateOnly(today, settings.minLeadDays);
   const selectedType = types.find((type) => type.id === typeId) ?? types[0];
   const config = selectedType?.config ?? EMPTY_CONFIG;
@@ -204,6 +217,7 @@ export function PermissionRequestForm({
   const needsAdditionalNotes = hasField(config, "additionalNotes");
   const needsDepositItems = hasField(config, "depositItems");
   const singleStudent = requiresSingleStudent(config);
+  const showStudentPicker = isStaff ? true : !singleStudent;
   const showStartDate =
     needsStartDate || needsEndDate || needsDepartureTime || needsReturnTime;
   const hasFormFields =
@@ -215,7 +229,7 @@ export function PermissionRequestForm({
     needsDepositItems;
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form key={formKey} action={formAction} className="space-y-6" noValidate>
       <Card className="bg-linear-to-br from-primary/5 via-background to-background">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -283,20 +297,26 @@ export function PermissionRequestForm({
         </CardContent>
       </Card>
 
-      <Card className={singleStudent ? "bg-linear-to-br from-primary/5 to-card" : undefined}>
+      <Card className={!showStudentPicker ? "bg-linear-to-br from-primary/5 to-card" : undefined}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            {singleStudent ? (
+            {!showStudentPicker ? (
               <UserRound className="size-4 text-primary" />
             ) : (
               <UsersRound className="size-4 text-primary" />
             )}
-            {singleStudent ? "Data siswa" : "Siswa yang terlibat"}
+            {isStaff
+              ? "Siswa yang terlibat"
+              : singleStudent
+                ? "Data siswa"
+                : "Siswa yang terlibat"}
           </CardTitle>
           <CardDescription>
-            {singleStudent
-              ? "Pengajuan ini hanya untuk Anda sebagai siswa pengaju."
-              : "Anda otomatis tercantum sebagai siswa pertama. Tambahkan siswa lain yang mengikuti kegiatan yang sama."}
+            {isStaff
+              ? "Pilih siswa yang terlibat dalam dispensasi ini. Anda tercatat sebagai pemohon."
+              : singleStudent
+                ? "Pengajuan ini hanya untuk Anda sebagai siswa pengaju."
+                : "Anda otomatis tercantum sebagai siswa pertama. Tambahkan siswa lain yang mengikuti kegiatan yang sama."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -322,7 +342,8 @@ export function PermissionRequestForm({
                 </Badge>
               </div>
               <p className="truncate text-xs text-muted-foreground">
-                {requesterMeta || "Data akademik belum lengkap"}
+                {requesterMeta ||
+                  (isStaff ? "Data akun belum lengkap" : "Data akademik belum lengkap")}
               </p>
             </div>
             <LockKeyhole
@@ -331,26 +352,29 @@ export function PermissionRequestForm({
             />
           </div>
 
-          {singleStudent ? null : (
+          {showStudentPicker ? (
             <>
               <Separator />
 
               <div className="space-y-2">
                 <Label htmlFor="student-search">
-                  Tambah siswa lain{" "}
-                  <span className="font-normal text-muted-foreground">
-                    (opsional)
-                  </span>
+                  {isStaff ? "Pilih siswa yang terlibat" : "Tambah siswa lain"}{" "}
+                  {!isStaff ? (
+                    <span className="font-normal text-muted-foreground">
+                      (opsional)
+                    </span>
+                  ) : null}
                 </Label>
                 <StudentPicker
                   students={students}
                   requesterId={requester.id}
                   initialSelectedIds={state.values?.studentIds ?? []}
+                  requesterIncluded={!isStaff}
                 />
                 <FieldError message={errors?.studentIds?.[0]} />
               </div>
             </>
-          )}
+          ) : null}
         </CardContent>
       </Card>
 
@@ -530,7 +554,7 @@ export function PermissionRequestForm({
                     id="startDate"
                     name="startDate"
                     type="date"
-                    defaultValue={state.values?.startDate ?? earliestStart}
+                    defaultValue={state.values?.startDate ?? ""}
                     min={earliestStart}
                     required
                     aria-invalid={Boolean(errors?.startDate?.[0])}
@@ -551,11 +575,7 @@ export function PermissionRequestForm({
                     id="endDate"
                     name="endDate"
                     type="date"
-                    defaultValue={
-                      state.values?.endDate ??
-                      state.values?.startDate ??
-                      earliestStart
-                    }
+                    defaultValue={state.values?.endDate ?? ""}
                     min={state.values?.startDate ?? earliestStart}
                     required
                     aria-invalid={Boolean(errors?.endDate?.[0])}
@@ -574,9 +594,7 @@ export function PermissionRequestForm({
                     id="startTime"
                     name="startTime"
                     type="time"
-                    defaultValue={
-                      state.values?.startTime ?? settings.defaultStartTime
-                    }
+                    defaultValue={state.values?.startTime ?? ""}
                     required
                     aria-invalid={Boolean(errors?.startTime?.[0])}
                     className="h-10"
@@ -590,9 +608,7 @@ export function PermissionRequestForm({
                     id="endTime"
                     name="endTime"
                     type="time"
-                    defaultValue={
-                      state.values?.endTime ?? settings.defaultEndTime
-                    }
+                    defaultValue={state.values?.endTime ?? ""}
                     required
                     aria-invalid={Boolean(errors?.endTime?.[0])}
                     className="h-10"
@@ -613,9 +629,7 @@ export function PermissionRequestForm({
                       id="departureTime"
                       name="departureTime"
                       type="time"
-                      defaultValue={
-                        state.values?.departureTime ?? settings.defaultStartTime
-                      }
+                      defaultValue={state.values?.departureTime ?? ""}
                       required
                       aria-invalid={Boolean(errors?.departureTime?.[0])}
                       className="h-10"
@@ -633,9 +647,7 @@ export function PermissionRequestForm({
                       id="returnTime"
                       name="returnTime"
                       type="time"
-                      defaultValue={
-                        state.values?.returnTime ?? settings.defaultEndTime
-                      }
+                      defaultValue={state.values?.returnTime ?? ""}
                       required
                       aria-invalid={Boolean(errors?.returnTime?.[0])}
                       className="h-10"
@@ -654,7 +666,7 @@ export function PermissionRequestForm({
         </>
       )}
 
-      {typeId ? (
+      {!isStaff && typeId ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -704,7 +716,11 @@ export function PermissionRequestForm({
         >
           <Link href="/dashboard">Batal</Link>
         </Button>
-        <SubmitButton disabled={types.length === 0 || mentors.length === 0} />
+        <SubmitButton
+          disabled={
+            types.length === 0 || (!isStaff && availableMentors.length === 0)
+          }
+        />
       </div>
     </form>
   );

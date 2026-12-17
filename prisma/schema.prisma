@@ -9,16 +9,17 @@ datasource db {
 
 enum Role {
   SISWA
-  PEMBINA
-  STAFF_ASRAMA
-  KEPALA_ASRAMA
-  WAKASEK_KESISWAAN
-  ADMIN
-  STAFF_ASRAMA_TAMBAHAN
   GURU
+  PEGAWAI
+  ADMIN
+}
+
+enum ApprovalRole {
+  PEMBINA
+  STAFF_ASRAMA_TAMBAHAN
+  KEPALA_ASRAMA
   WAKASEK_AKADEMIK
-  KEPALA_SEKOLAH
-  WALI_KELAS
+  WAKASEK_KESISWAAN
 }
 
 enum MentorRole {
@@ -34,6 +35,8 @@ enum Position {
   MATTA_PITTA
   KEPALA_ASRAMA
   STAF_ASRAMA
+  WALI_KELAS
+  KEPALA_SEKOLAH
 }
 
 enum RequestStatus {
@@ -92,12 +95,14 @@ model StudentProfile {
 }
 
 model StaffProfile {
-  userId      String  @id
-  nip         String? @unique
-  canBeMentor Boolean @default(true)
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String  @id
+  nip            String? @unique
+  canBeMentor    Boolean @default(true)
+  homeroomClass  String?
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([canBeMentor])
+  @@index([homeroomClass])
 }
 
 model StaffPosition {
@@ -146,6 +151,7 @@ model PermissionRequest {
   typeId          String
   requesterId     String
   mentorId        String?
+  extensionOfId   String?
   purpose         String
   place           String
   startDate       DateTime      @db.Date
@@ -165,6 +171,8 @@ model PermissionRequest {
   type          PermissionType             @relation(fields: [typeId], references: [id], onDelete: Restrict)
   requester     User                       @relation("RequestRequester", fields: [requesterId], references: [id], onDelete: Restrict)
   mentor        User?                      @relation("RequestMentor", fields: [mentorId], references: [id], onDelete: SetNull)
+  extensionOf   PermissionRequest?          @relation("RequestExtensions", fields: [extensionOfId], references: [id], onDelete: Cascade)
+  extensions    PermissionRequest[]         @relation("RequestExtensions")
   students      PermissionRequestStudent[]
   approvals     Approval[]
   notifications Notification[]
@@ -175,12 +183,15 @@ model PermissionRequest {
   @@index([mentorId, status])
   @@index([requesterId, createdAt])
   @@index([startDate, endDate])
+  @@index([extensionOfId, status])
 }
 
 model PermissionRequestStudent {
-  requestId   String
-  studentId   String
-  isRequester Boolean @default(false)
+  requestId           String
+  studentId           String
+  isRequester         Boolean @default(false)
+  monitoringDismissed Boolean @default(false)
+  endedAt             DateTime?
 
   request PermissionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
   student User              @relation(fields: [studentId], references: [id], onDelete: Restrict)
@@ -193,7 +204,7 @@ model Approval {
   id         String         @id @default(cuid())
   requestId  String
   step       Int
-  role       Role
+  role       ApprovalRole
   approverId String?
   status     ApprovalStatus @default(PENDING)
   label      String?
@@ -222,4 +233,9 @@ model Notification {
   request PermissionRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead, createdAt])
+}
+
+model OneTimeAdminOperation {
+  id          String    @id
+  completedAt DateTime?
 }

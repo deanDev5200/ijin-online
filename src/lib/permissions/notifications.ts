@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import type { Role } from "@/generated/prisma/enums";
 import type { StaffPosition } from "@/lib/permissions/positions";
 
 export type RequestNotification = {
@@ -28,18 +27,6 @@ export async function createRequestNotifications(
   await tx.notification.createMany({
     data: [...unique.values()],
   });
-}
-
-export async function getActiveUserIdsByRole(
-  tx: Prisma.TransactionClient,
-  role: Role,
-): Promise<string[]> {
-  const users = await tx.user.findMany({
-    where: { role, isActive: true },
-    select: { id: true },
-  });
-
-  return users.map((user) => user.id);
 }
 
 export async function getActiveUserIdsByPosition(

@@ -1,58 +1,30 @@
 export const APP_ROLES = [
   "SISWA",
-  "PEMBINA",
-  "STAFF_ASRAMA",
-  "STAFF_ASRAMA_TAMBAHAN",
-  "KEPALA_ASRAMA",
-  "WAKASEK_KESISWAAN",
   "GURU",
-  "WAKASEK_AKADEMIK",
-  "KEPALA_SEKOLAH",
-  "WALI_KELAS",
+  "PEGAWAI",
   "ADMIN",
 ] as const;
 
 export type AppRole = (typeof APP_ROLES)[number];
 
 export const STAFF_ROLES = [
-  "PEMBINA",
-  "STAFF_ASRAMA",
-  "STAFF_ASRAMA_TAMBAHAN",
-  "KEPALA_ASRAMA",
-  "WAKASEK_KESISWAAN",
   "GURU",
-  "WAKASEK_AKADEMIK",
-  "KEPALA_SEKOLAH",
-  "WALI_KELAS",
+  "PEGAWAI",
 ] as const satisfies readonly AppRole[];
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   SISWA: "Siswa",
-  PEMBINA: "Pembina",
-  STAFF_ASRAMA: "Pegawai",
-  STAFF_ASRAMA_TAMBAHAN: "Staff Asrama",
-  KEPALA_ASRAMA: "Kepala Asrama",
-  WAKASEK_KESISWAAN: "Wakasek Kesiswaan",
   GURU: "Guru",
-  WAKASEK_AKADEMIK: "Wakasek Akademik",
-  KEPALA_SEKOLAH: "Kepala Sekolah",
-  WALI_KELAS: "Wali Kelas",
+  PEGAWAI: "Pegawai",
   ADMIN: "Administrator",
 };
 
 export const ROLE_DESCRIPTIONS: Record<AppRole, string> = {
   SISWA: "Mengajukan dan memantau izin asrama",
-  PEMBINA: "Dapat ditentukan sebagai penyetuju izin",
-  STAFF_ASRAMA: "Tenaga kependidikan asrama",
-  STAFF_ASRAMA_TAMBAHAN: "Dapat ditentukan sebagai penyetuju izin",
-  KEPALA_ASRAMA: "Dapat ditentukan sebagai penyetuju izin",
-  WAKASEK_KESISWAAN: "Dapat ditentukan sebagai penyetuju izin",
   GURU: "Tenaga pendidik di lingkungan sekolah",
-  WAKASEK_AKADEMIK: "Tenaga pendidik bidang akademik",
-  KEPALA_SEKOLAH: "Pimpinan sekolah",
-  WALI_KELAS: "Memantau dispen siswa kelas pada hari berjalan",
+  PEGAWAI: "Tenaga kependidikan",
   ADMIN: "Mengelola akun dan pengaturan perizinan",
 };
 
@@ -74,11 +46,26 @@ export const STAFF_ROLE_OPTIONS = STAFF_ROLES.map((role) => ({
 }));
 
 const STAFF_ROLE_ALIASES: Record<string, StaffRole> = {
-  "staff pegawai": "STAFF_ASRAMA",
-  "staff asrama tambahan": "STAFF_ASRAMA_TAMBAHAN",
+  pegawai: "PEGAWAI",
+  "staff pegawai": "PEGAWAI",
+  "staff asrama": "PEGAWAI",
+  "staff asrama tambahan": "PEGAWAI",
+  "kepala asrama": "PEGAWAI",
+  "wakasek kesiswaan": "PEGAWAI",
+  pembina: "GURU",
+  "pembina / pendamping": "GURU",
+  "wakasek akademik": "GURU",
+  "wali kelas": "GURU",
+  "kepala sekolah": "GURU",
+  staff_asrama: "PEGAWAI",
+  staff_asrama_tambahan: "PEGAWAI",
+  kepala_asrama: "PEGAWAI",
+  wakasek_kesiswaan: "PEGAWAI",
+  wakasek_akademik: "GURU",
+  wali_kelas: "GURU",
 };
 
-/** Menerima label ("Pegawai"), label lama, maupun nilai peran ("STAFF_ASRAMA"). */
+/** Menerima label jenis akun dan kode jenis akun. */
 export function staffRoleFromLabel(value: string): StaffRole | null {
   const normalized = value.trim().toLowerCase();
 
@@ -97,7 +84,7 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-const STUDENT_ONLY_PREFIXES = ["/request-izin", "/riwayat-request"];
+const SELF_SERVICE_PREFIXES = ["/request-izin", "/riwayat-request"];
 const STAFF_ONLY_PREFIXES = ["/permintaan-izin", "/riwayat-approval"];
 const ADMIN_ONLY_PREFIXES = ["/admin"];
 
@@ -110,8 +97,8 @@ export function canRoleAccessPath(role: AppRole, pathname: string): boolean {
     return role === "ADMIN";
   }
 
-  if (STUDENT_ONLY_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix))) {
-    return role === "SISWA";
+  if (SELF_SERVICE_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix))) {
+    return role === "SISWA" || isStaffRole(role);
   }
 
   if (STAFF_ONLY_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix))) {

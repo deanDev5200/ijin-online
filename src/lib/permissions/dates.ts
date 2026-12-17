@@ -61,7 +61,21 @@ export function getTodayInJakarta(now: Date = new Date()): string {
   return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 }
 
-/** Adds calendar days to a YYYY-MM-DD value without timezone drift. */
+/** Current clock time in the school's timezone (WIB), formatted as HH:MM. */
+export function getCurrentTimeInJakarta(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+
+  const getPart = (type: "hour" | "minute") =>
+    parts.find((part) => part.type === type)?.value ?? "00";
+
+  return `${getPart("hour")}:${getPart("minute")}`;
+}
+
 export function addDaysToDateOnly(value: string, days: number): string {
   const date = new Date(`${value}T00:00:00.000Z`);
 

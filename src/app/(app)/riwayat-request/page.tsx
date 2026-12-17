@@ -15,10 +15,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
+import { STAFF_ROLES } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
+import {
+  getDispensationPhase,
+  getSchoolDateTime,
+} from "@/lib/permissions/dispensation";
 import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
-import { permissionRequestListSelect } from "@/lib/permissions/queries";
+import {
+  permissionRequestListSelect,
+  type PermissionRequestListEntry,
+} from "@/lib/permissions/queries";
 import { PENDING_STATUSES } from "@/lib/permissions/status";
+import { getCurrentTime } from "@/lib/permissions/time";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -29,49 +38,104 @@ type StatusFilter =
   | "ALL"
   | "AKTIF"
   | "PENDING"
-  | "APPROVED"
-  | "REJECTED"
-  | "CANCELLED"
-  | "EXPIRED";
+  | "SELESAI"
+  | "REJECTED";
 
 const STATUS_FILTERS: Array<{ value: StatusFilter; label: string }> = [
-  { value: "AKTIF", label: "Aktif" },
   { value: "ALL", label: "Semua" },
-  { value: "PENDING", label: "Menunggu" },
-  { value: "APPROVED", label: "Disetujui" },
+  { value: "AKTIF", label: "Dispen Aktif" },
+  { value: "SELESAI", label: "Sudah Selesai" },
   { value: "REJECTED", label: "Ditolak" },
-  { value: "CANCELLED", label: "Dibatalkan" },
-  { value: "EXPIRED", label: "Kedaluwarsa" },
+  { value: "PENDING", label: "Masih Menunggu" },
 ];
 
 function parseStatusFilter(value: string | string[] | undefined): StatusFilter {
   const raw = Array.isArray(value) ? value[0] : value;
 
+  if (raw === "APPROVED") return "AKTIF";
   return STATUS_FILTERS.some((filter) => filter.value === raw)
     ? (raw as StatusFilter)
-    : "AKTIF";
+    : "ALL";
 }
 
 function filterHref(value: StatusFilter): string {
-  return value === "AKTIF"
-    ? "/riwayat-request"
-    : `/riwayat-request?status=${value}`;
+  return value === "ALL" ? "/riwayat-request" : `/riwayat-request?status=${value}`;
 }
 
-function getStatusWhere(filter: StatusFilter): Prisma.PermissionRequestWhereInput {
+function getStatusWhere(
+  filter: StatusFilter,
+): Prisma.PermissionRequestWhereInput {
   switch (filter) {
     case "ALL":
       return {};
     case "PENDING":
       return { status: { in: [...PENDING_STATUSES] } };
     case "AKTIF":
-      return { status: { not: "EXPIRED" } };
-    case "EXPIRED":
-    case "APPROVED":
+      return { status: "APPROVED" };
+    case "SELESAI":
+      return { status: { in: ["APPROVED", "EXPIRED"] } };
     case "REJECTED":
-    case "CANCELLED":
       return { status: filter };
   }
+}
+
+function getPhaseFilteredRequests(
+  requests: PermissionRequestListEntry[],
+  filter: StatusFilter,
+  userId: string,
+  now: Date,
+) {
+  if (filter !== "AKTIF" && filter !== "SELESAI") {
+    return requests;
+  }
+
+  return requests.filter((request) => {
+    const participation = request.students.find(
+      (student) => student.studentId === userId,
+    );
+    if (!participation) return false;
+
+    if (filter === "AKTIF") {
+      if (request.status !== "APPROVED" || participation.endedAt) return false;
+      if (
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(request.startTime) ||
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(request.endTime)
+      ) {
+        return false;
+      }
+
+      return (
+        getDispensationPhase(
+          getSchoolDateTime(request.startDate, request.startTime),
+          getSchoolDateTime(request.endDate, request.endTime),
+          now,
+        ) === "active"
+      );
+    }
+
+    if (
+      participation.endedAt ||
+      (request.status === "EXPIRED" &&
+        request.approvals.every((approval) => approval.status === "APPROVED"))
+    ) {
+      return true;
+    }
+    if (
+      request.status !== "APPROVED" ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(request.startTime) ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(request.endTime)
+    ) {
+      return false;
+    }
+
+    return (
+      getDispensationPhase(
+        getSchoolDateTime(request.startDate, request.startTime),
+        getSchoolDateTime(request.endDate, request.endTime),
+        now,
+      ) === "done"
+    );
+  });
 }
 
 export default async function RequestHistoryPage({
@@ -83,27 +147,32 @@ export default async function RequestHistoryPage({
     cancelled?: string;
   }>;
 }) {
-  const user = await requireRole("SISWA");
+  const user = await requireRole("SISWA", ...STAFF_ROLES);
   const params = await searchParams;
   const filter = parseStatusFilter(params.status);
 
   await syncExpiredPermissionRequests();
+  const now = getCurrentTime();
 
-  const requests = await prisma.permissionRequest.findMany({
+  const allRequests = await prisma.permissionRequest.findMany({
     where: {
-      students: {
-        some: {
-          studentId: user.id,
-        },
-      },
+      OR: [
+        { requesterId: user.id },
+        { students: { some: { studentId: user.id } } },
+      ],
       ...getStatusWhere(filter),
     },
     orderBy: {
       createdAt: "desc",
     },
-    take: 50,
     select: permissionRequestListSelect,
   });
+  const requests = getPhaseFilteredRequests(
+    allRequests,
+    filter,
+    user.id,
+    now,
+  );
 
   const activeLabel =
     STATUS_FILTERS.find((item) => item.value === filter)?.label ?? "Aktif";
@@ -203,7 +272,7 @@ export default async function RequestHistoryPage({
               <div className="min-w-0 flex-1 space-y-1">
                 <CardTitle className="text-sm">Pengajuan {activeLabel}</CardTitle>
                 <CardDescription>
-                  Menampilkan {requests.length} pengajuan terbaru pada filter ini.
+                  Menampilkan seluruh {requests.length} pengajuan pada filter ini.
                 </CardDescription>
               </div>
               <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">

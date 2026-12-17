@@ -7,6 +7,7 @@ export type AccountFormValues = {
   grha?: string;
   kelas?: string;
   nip?: string;
+  homeroomClass?: string;
   positions?: string[];
 };
 

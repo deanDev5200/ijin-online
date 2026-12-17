@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 
 import { AccountImportForm } from "./import-form";
 import { StaffAccountImportForm } from "./staff-import-form";
+import { BulkDeleteAccountsForm } from "./bulk-delete-accounts-form";
 
 export const metadata: Metadata = {
   title: "Kelola Akun",
@@ -55,6 +56,7 @@ type SearchParams = Promise<{
   page?: string | string[];
   created?: string | string[];
   deleted?: string | string[];
+  bulkDeleted?: string | string[];
 }>;
 
 function getString(value: string | string[] | undefined): string {
@@ -94,6 +96,10 @@ export default async function ManageAccountsPage({
     prisma.user.count({ where: { ...where, isActive: true } }),
     prisma.user.count({ where: { ...where, isActive: false } }),
   ]);
+  const bulkDeleteOperation = await prisma.oneTimeAdminOperation.findUnique({
+    where: { id: "bulk-account-delete" },
+    select: { completedAt: true },
+  });
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -207,6 +213,37 @@ export default async function ManageAccountsPage({
         </div>
       ) : null}
 
+      {getString(query.bulkDeleted) === "1" ? (
+        <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
+          Semua akun non-admin dan data terkait berhasil dihapus. Akun admin
+          tetap tersedia.
+        </div>
+      ) : null}
+
+      {bulkDeleteOperation?.completedAt ? (
+        <div className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          Fitur hapus massal sudah digunakan pada{" "}
+          {bulkDeleteOperation.completedAt.toLocaleString("id-ID")} dan tidak
+          dapat digunakan lagi.
+        </div>
+      ) : (
+        <Card className="border-destructive/30 bg-destructive/[0.03]">
+          <CardHeader>
+            <CardTitle className="text-base text-destructive">
+              Hapus semua akun non-admin
+            </CardTitle>
+            <CardDescription>
+              Tindakan satu kali yang menghapus akun Siswa, Guru, dan Pegawai
+              serta pengajuan/notifikasi terkait. Semua akun Admin tetap
+              dipertahankan.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BulkDeleteAccountsForm />
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-3">
         <Card
           size="sm"
@@ -283,10 +320,10 @@ export default async function ManageAccountsPage({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
-              Impor akun tenaga pendidik dari Excel
+              Impor akun guru atau pegawai dari Excel
             </p>
             <p className="text-xs text-muted-foreground">
-              Isi Nama Lengkap dan Nama Peran; NIP opsional.
+              Isi Nama Lengkap dan Jenis Akun; NIP opsional.
             </p>
           </div>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
@@ -294,12 +331,10 @@ export default async function ManageAccountsPage({
         <div className="space-y-3 border-t px-4 py-4">
           <p className="text-xs text-muted-foreground">
             Isi sheet Akun Pendidik pada template Excel. Kolom Nama Lengkap dan
-            Nama Peran wajib ada; NIP boleh dikosongkan atau kolomnya tidak
-            disertakan. Nama peran boleh ditulis dengan label
-            (misalnya Pegawai) atau kode peran (STAFF_ASRAMA). Username dibuat
-            otomatis dari nama dan password awal 123456; akun Pembina otomatis
-            dapat menjadi penyetuju izin. Akun yang sudah ada tidak akan
-            ditimpa.
+            Jenis Akun wajib ada; pilih Guru atau Pegawai. NIP boleh
+            dikosongkan. Username dibuat otomatis dari nama dan password awal
+            123456. Jabatan akun dapat ditetapkan admin setelah impor. Akun
+            yang sudah ada tidak akan ditimpa.
           </p>
           <StaffAccountImportForm />
         </div>

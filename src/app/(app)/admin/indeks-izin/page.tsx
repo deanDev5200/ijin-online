@@ -31,7 +31,7 @@ import { prisma } from "@/lib/db";
 import { permissionRequestListSelect } from "@/lib/permissions/queries";
 import { getPermissionSettings } from "@/lib/permissions/settings";
 import { REQUEST_STATUS_LABELS } from "@/lib/permissions/status";
-import { getDatabaseNow } from "@/lib/permissions/time";
+import { getCurrentTime } from "@/lib/permissions/time";
 
 export const metadata: Metadata = {
   title: "Indeks Izin",
@@ -88,7 +88,7 @@ export default async function PermissionIndexPage({
       },
     }),
     getPermissionSettings(),
-    getDatabaseNow(),
+    getCurrentTime(),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));

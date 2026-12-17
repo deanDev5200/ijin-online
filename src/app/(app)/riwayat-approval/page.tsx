@@ -8,6 +8,7 @@ import {
   Clock3,
   FileClock,
   MapPin,
+  MinusCircle,
   UserRound,
   UsersRound,
   XCircle,
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
+import { approvalLabelForRole } from "@/lib/permissions/config";
 import { syncExpiredPermissionRequests } from "@/lib/permissions/expiry";
 import {
   formatDateRange,
@@ -33,6 +35,7 @@ import {
 } from "@/lib/permissions/dates";
 import { permissionRequestListSelect } from "@/lib/permissions/queries";
 import { cn } from "@/lib/utils";
+import { DeleteApprovalButton } from "./delete-approval-button";
 
 export const metadata: Metadata = {
   title: "Riwayat Approval",
@@ -79,10 +82,11 @@ export default async function ApprovalHistoryPage({
     orderBy: {
       actedAt: "desc",
     },
-    take: 50,
     select: {
       id: true,
       status: true,
+      role: true,
+      label: true,
       note: true,
       actedAt: true,
       step: true,
@@ -169,7 +173,7 @@ export default async function ApprovalHistoryPage({
                   Keputusan {activeLabel}
                 </CardTitle>
                 <CardDescription>
-                  Menampilkan {approvals.length} keputusan terbaru pada filter ini.
+                  Menampilkan seluruh {approvals.length} keputusan pada filter ini.
                 </CardDescription>
               </div>
               <Badge variant="outline" className="hidden shrink-0 sm:inline-flex">
@@ -184,117 +188,135 @@ export default async function ApprovalHistoryPage({
             const isCancelled = approval.status === "CANCELLED";
 
             return (
-              <Link
+              <div
                 key={approval.id}
-                href={`/permintaan-izin/${request.id}`}
-                className="request-list-item group relative block overflow-hidden rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-blue-400/50 hover:bg-blue-50/40 hover:shadow-sm sm:p-5"
+                className="request-list-item group relative overflow-hidden rounded-xl border bg-card shadow-xs transition-all hover:border-blue-400/50 hover:bg-blue-50/40 hover:shadow-sm"
               >
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-y-0 left-0 w-1 to-transparent opacity-70 transition-opacity group-hover:opacity-100",
+                    "pointer-events-none absolute inset-y-0 left-0 w-1 to-transparent opacity-80 transition-opacity group-hover:opacity-100",
                     isApproved
-                      ? "bg-linear-to-b from-primary/40"
+                      ? "bg-linear-to-b from-emerald-500"
                       : isCancelled
-                        ? "bg-linear-to-b from-orange-500/40"
-                        : "bg-linear-to-b from-destructive/40",
+                        ? "bg-linear-to-b from-orange-500"
+                        : "bg-linear-to-b from-red-500",
                   )}
                   aria-hidden="true"
                 />
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
-                    <div
-                      className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
-                        isApproved
-                          ? "bg-linear-to-br from-blue-700 to-indigo-700 text-white ring-blue-500/25"
-                          : isCancelled
-                            ? "bg-orange-500/10 text-orange-600 ring-orange-500/10"
-                            : "bg-destructive/10 text-destructive ring-destructive/10",
-                      )}
+                <div className="flex flex-col gap-3 p-4 sm:p-5">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <Link
+                      href={`/permintaan-izin/${request.id}`}
+                      className="flex min-w-0 flex-1 gap-3 sm:gap-4"
                     >
-                      {isApproved ? (
-                        <CheckCircle2 className="size-5" />
-                      ) : (
-                        <XCircle className="size-5" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant="outline"
-                          className={
-                            isApproved
-                              ? "border-blue-300/80 bg-blue-100 text-blue-800"
-                              : isCancelled
-                                ? "border-orange-500/30 bg-orange-500/10 text-orange-700"
-                                : "border-destructive/30 bg-destructive/10 text-destructive"
-                          }
-                        >
-                          {isApproved
-                            ? "Anda menyetujui"
+                      <div
+                        className={cn(
+                          "flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
+                          isApproved
+                            ? "bg-emerald-600 text-white shadow-[0_8px_18px_-12px_rgba(5,150,105,0.9)] ring-emerald-400/40"
                             : isCancelled
-                              ? "Dibatalkan sistem"
-                              : "Anda menolak"}
-                        </Badge>
-                        <RequestStatusBadge status={request.status} />
-                        {approval.actedAt ? (
-                          <span className="text-xs text-muted-foreground">
-                            {formatDateTime(approval.actedAt)}
+                              ? "bg-orange-500 text-white shadow-[0_8px_18px_-12px_rgba(249,115,22,0.9)] ring-orange-400/40"
+                              : "bg-red-600 text-white shadow-[0_8px_18px_-12px_rgba(220,38,38,0.9)] ring-red-400/40",
+                        )}
+                      >
+                        {isApproved ? (
+                          <CheckCircle2 className="size-5" />
+                        ) : isCancelled ? (
+                          <MinusCircle className="size-5" />
+                        ) : (
+                          <XCircle className="size-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant="outline"
+                            className={
+                              isApproved
+                                ? "border-emerald-300 bg-emerald-100 text-emerald-800"
+                                : isCancelled
+                                  ? "border-orange-300 bg-orange-100 text-orange-800"
+                                  : "border-red-300 bg-red-100 text-red-800"
+                            }
+                          >
+                            {isApproved
+                              ? "Anda menyetujui"
+                              : isCancelled
+                                ? "Dibatalkan sistem"
+                                : "Anda menolak"}
+                          </Badge>
+                          <RequestStatusBadge
+                            status={request.status}
+                            pendingMentorLabel={request.approvals[0]?.label}
+                          />
+                          <Badge variant="outline">
+                            {approval.label || approvalLabelForRole(approval.role)}
+                          </Badge>
+                          {approval.actedAt ? (
+                            <span className="text-xs text-muted-foreground">
+                              {formatDateTime(approval.actedAt)}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <div className="space-y-0.5">
+                          <p className="text-[10px] font-medium tracking-wide text-muted-foreground/80 uppercase">
+                            Tujuan pengajuan
+                          </p>
+                          <p className="text-base font-semibold tracking-tight text-balance">
+                            {request.purpose}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-lg border border-blue-200/60 bg-blue-50/60 px-3 py-2 text-xs text-blue-800/80">
+                          <span className="inline-flex items-center gap-1.5">
+                            <CalendarDays className="size-3.5 shrink-0" />
+                            {formatDateRange(request.startDate, request.endDate)}
                           </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock3 className="size-3.5 shrink-0" />
+                            {formatTimeRange(
+                              request.startTime,
+                              request.endTime,
+                            )}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin className="size-3.5 shrink-0" />
+                            {request.place}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <UsersRound className="size-3.5 shrink-0" />
+                            {request.students.length} siswa
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <UserRound className="size-3.5 shrink-0" />
+                            Pengaju: {request.requester.fullName}
+                          </span>
+                        </div>
+
+                        {approval.note ? (
+                          <p className="rounded-lg border border-border/60 bg-muted/60 px-2.5 py-2 text-xs leading-relaxed">
+                            Catatan: {approval.note}
+                          </p>
                         ) : null}
                       </div>
+                    </Link>
 
-                      <div className="space-y-0.5">
-                        <p className="text-[10px] font-medium tracking-wide text-muted-foreground/80 uppercase">
-                          Tujuan pengajuan
-                        </p>
-                        <p className="text-base font-semibold tracking-tight text-balance">
-                          {request.purpose}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-lg border border-blue-200/60 bg-blue-50/60 px-3 py-2 text-xs text-blue-800/80">
-                        <span className="inline-flex items-center gap-1.5">
-                          <CalendarDays className="size-3.5 shrink-0" />
-                          {formatDateRange(request.startDate, request.endDate)}
+                    <div className="flex shrink-0 items-center gap-2 self-end sm:self-start">
+                      <DeleteApprovalButton approvalId={approval.id} />
+                      <Link
+                        href={`/permintaan-izin/${request.id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-primary"
+                      >
+                        Lihat detail
+                        <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
+                          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                         </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock3 className="size-3.5 shrink-0" />
-                          {formatTimeRange(
-                            request.startTime,
-                            request.endTime,
-                          )}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="size-3.5 shrink-0" />
-                          {request.place}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <UsersRound className="size-3.5 shrink-0" />
-                          {request.students.length} siswa
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <UserRound className="size-3.5 shrink-0" />
-                          Pengaju: {request.requester.fullName}
-                        </span>
-                      </div>
-
-                      {approval.note ? (
-                        <p className="rounded-lg border border-border/60 bg-muted/60 px-2.5 py-2 text-xs leading-relaxed">
-                          Catatan: {approval.note}
-                        </p>
-                      ) : null}
+                      </Link>
                     </div>
                   </div>
-
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary">
-                    Lihat detail
-                    <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
-                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </span>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

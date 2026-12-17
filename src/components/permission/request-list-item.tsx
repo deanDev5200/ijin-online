@@ -58,7 +58,10 @@ export function RequestListItem({
           </div>
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <RequestStatusBadge status={request.status} />
+              <RequestStatusBadge
+                status={request.status}
+                pendingMentorLabel={request.approvals[0]?.label}
+              />
               <Badge variant="outline" className="text-[10px]">
                 {request.type.name}
               </Badge>

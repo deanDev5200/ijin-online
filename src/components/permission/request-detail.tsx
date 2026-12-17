@@ -99,8 +99,6 @@ export function RequestDetail({
   const depositItems = parseDepositItems(request.depositItems);
   const approvalCount = request.approvals.length;
 
-  const hasValue = (value: string | null) => Boolean(value?.trim());
-
   const allDetailFields: Array<{
     field: PermissionField;
     icon: typeof CalendarDays;
@@ -134,32 +132,31 @@ export function RequestDetail({
   ];
 
   const detailFields = allDetailFields.filter(({ field, value }) => {
-    const text = typeof value === "string" ? value : "";
+    const text = typeof value === "string" ? value.trim() : "";
 
-    if (field === "purpose" && !hasField(config, "purpose")) {
-      return text !== `Pengajuan ${request.type.name}`;
+    if (!text) {
+      return false;
     }
 
-    return hasField(config, field) || hasValue(text);
+    return (
+      field !== "purpose" ||
+      hasField(config, "purpose") ||
+      text !== `Pengajuan ${request.type.name}`
+    );
   });
 
   const usesSplitTimes =
     hasField(config, "departureTime") || hasField(config, "returnTime");
-  const showTime =
-    !usesSplitTimes &&
-    (hasField(config, "time") || Boolean(request.startTime || request.endTime));
-  const showStartDate = hasField(config, "startDate") || Boolean(request.startDate);
-  const hasDateRange =
-    Boolean(request.endDate) &&
-    request.endDate.getTime() !== request.startDate.getTime();
-  const showEndDate = hasField(config, "endDate") || hasDateRange;
 
   return (
     <div className="space-y-6">
       <Card className="bg-linear-to-br from-blue-100/70 via-background to-background">
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <RequestStatusBadge status={request.status} />
+            <RequestStatusBadge
+              status={request.status}
+              pendingMentorLabel={request.approvals[0]?.label}
+            />
             <Badge variant="outline" className="gap-1.5">
               <ClipboardList className="size-3" />
               {request.type.name}
@@ -200,48 +197,40 @@ export function RequestDetail({
           <Separator />
 
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {showStartDate ? (
-              <InfoItem
-                icon={CalendarDays}
-                label={fieldLabel(config, "startDate")}
-                value={formatDateOnly(request.startDate)}
-              />
-            ) : null}
-            {showEndDate ? (
-              <InfoItem
-                icon={CalendarDays}
-                label={fieldLabel(config, "endDate")}
-                value={formatDateOnly(request.endDate)}
-              />
-            ) : null}
-            {!showStartDate && !showEndDate ? (
-              <InfoItem
-                icon={CalendarDays}
-                label="Tanggal pengajuan"
-                value={formatDateOnly(request.createdAt)}
-              />
-            ) : null}
-            {showTime ? (
+            <InfoItem
+              icon={CalendarDays}
+              label={fieldLabel(config, "startDate")}
+              value={formatDateOnly(request.startDate)}
+            />
+            <InfoItem
+              icon={CalendarDays}
+              label={fieldLabel(config, "endDate")}
+              value={formatDateOnly(request.endDate)}
+            />
+            {usesSplitTimes ? (
+              <>
+                <InfoItem
+                  icon={Clock3}
+                  label={fieldLabel(config, "departureTime")}
+                  value={request.startTime || "—"}
+                />
+                <InfoItem
+                  icon={Clock3}
+                  label={fieldLabel(config, "returnTime")}
+                  value={request.endTime || "—"}
+                />
+              </>
+            ) : (
               <InfoItem
                 icon={Clock3}
                 label={fieldLabel(config, "time")}
-                value={formatTimeRange(request.startTime, request.endTime)}
+                value={
+                  request.startTime || request.endTime
+                    ? formatTimeRange(request.startTime, request.endTime)
+                    : "—"
+                }
               />
-            ) : null}
-            {usesSplitTimes && request.startTime ? (
-              <InfoItem
-                icon={Clock3}
-                label={fieldLabel(config, "departureTime")}
-                value={request.startTime}
-              />
-            ) : null}
-            {usesSplitTimes && request.endTime ? (
-              <InfoItem
-                icon={Clock3}
-                label={fieldLabel(config, "returnTime")}
-                value={request.endTime}
-              />
-            ) : null}
+            )}
           </dl>
         </CardContent>
       </Card>
@@ -275,7 +264,7 @@ export function RequestDetail({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-              {students.map(({ isRequester, student }) => {
+              {students.map(({ isRequester, endedAt, student }) => {
                 const profile = student.studentProfile;
                 const meta = profile
                   ? `${profile.nis} · ${profile.kelas} · ${profile.grha}`
@@ -311,6 +300,12 @@ export function RequestDetail({
                       <p className="truncate text-xs text-muted-foreground">
                         {meta}
                       </p>
+                      {endedAt ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Dispen diakhiri{" "}
+                          {formatDateTime(endedAt)}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 );
@@ -322,7 +317,7 @@ export function RequestDetail({
             <CardHeader>
               <CardTitle className="text-base">Detail formulir</CardTitle>
               <CardDescription>
-                Data yang diisi sesuai ketentuan jenis izin ini.
+                Keterangan yang terisi pada pengajuan ini.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -332,10 +327,17 @@ export function RequestDetail({
                     key={field}
                     icon={Icon}
                     label={fieldLabel(config, field)}
-                    value={value || "—"}
+                    value={value}
                     className={field === "additionalNotes" || field === "phoneUse" ? "sm:col-span-2" : undefined}
                   />
                 ))}
+                {request.mentor ? (
+                  <InfoItem
+                    icon={UserRound}
+                    label={config.mentorRole === "MATTA_PITTA" ? "Matta Pitta" : "Pembina"}
+                    value={request.mentor.fullName}
+                  />
+                ) : null}
                 <InfoItem
                   icon={Clock3}
                   label="Diajukan pada"

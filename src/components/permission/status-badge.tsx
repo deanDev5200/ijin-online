@@ -35,11 +35,18 @@ const approvalStatusClasses: Record<ApprovalStatus, string> = {
 
 export function RequestStatusBadge({
   status,
+  pendingMentorLabel,
   className,
 }: {
   status: RequestStatus;
+  pendingMentorLabel?: string | null;
   className?: string;
 }) {
+  const label =
+    status === "PENDING_MENTOR" && pendingMentorLabel
+      ? `Menunggu ${pendingMentorLabel}`
+      : REQUEST_STATUS_LABELS[status];
+
   return (
     <Badge
       variant="outline"
@@ -50,7 +57,7 @@ export function RequestStatusBadge({
       )}
     >
       <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-      {REQUEST_STATUS_LABELS[status]}
+      {label}
     </Badge>
   );
 }

@@ -27,6 +27,7 @@ import {
   STAFF_POSITIONS,
   type StaffPosition,
 } from "@/lib/permissions/positions";
+import { useFormResetKey } from "@/lib/use-form-reset-key";
 
 import {
   deleteAccountAction,
@@ -79,6 +80,7 @@ type AccountDetails = {
   username: string;
   nis: string;
   nip: string | null;
+  homeroomClass: string | null;
   grha: string;
   kelas: string;
   positions: StaffPosition[];
@@ -93,6 +95,7 @@ export function AccountDetailsForm({ account }: { account: AccountDetails }) {
   const [positions, setPositions] = useState<string[]>(() =>
     state.values?.positions ?? account.positions,
   );
+  const formKey = useFormResetKey(state);
 
   function togglePosition(position: string) {
     setPositions((current) =>
@@ -103,7 +106,7 @@ export function AccountDetailsForm({ account }: { account: AccountDetails }) {
   }
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form key={formKey} action={formAction} className="space-y-4" noValidate>
       <input type="hidden" name="accountId" value={account.id} />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -136,6 +139,25 @@ export function AccountDetailsForm({ account }: { account: AccountDetails }) {
             Username dapat dikembalikan ke awal melalui kartu Reset kredensial.
           </p>
         </div>
+        {positions.includes("WALI_KELAS") ? (
+          <div className="space-y-2 sm:max-w-sm">
+            <Label htmlFor="homeroomClass">Kelas tanggung jawab</Label>
+            <Input
+              id="homeroomClass"
+              name="homeroomClass"
+              defaultValue={
+                state.values?.homeroomClass ??
+                account.homeroomClass ??
+                ""
+              }
+              placeholder="cth. X IPA 1"
+              required
+              aria-invalid={Boolean(errors?.homeroomClass?.[0])}
+              className="h-10"
+            />
+            <FieldError message={errors?.homeroomClass?.[0]} />
+          </div>
+        ) : null}
       </div>
 
       {account.role === "SISWA" ? (

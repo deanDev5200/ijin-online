@@ -6,29 +6,15 @@ import { timeOfDaySchema } from "./permission";
 
 export const ACCOUNT_ROLES = [
   "SISWA",
-  "PEMBINA",
-  "STAFF_ASRAMA",
-  "STAFF_ASRAMA_TAMBAHAN",
-  "KEPALA_ASRAMA",
-  "WAKASEK_KESISWAAN",
   "GURU",
-  "WAKASEK_AKADEMIK",
-  "KEPALA_SEKOLAH",
-  "WALI_KELAS",
+  "PEGAWAI",
   "ADMIN",
 ] as const;
 
 export const MANAGEABLE_ROLES = [
   "SISWA",
-  "PEMBINA",
-  "STAFF_ASRAMA",
-  "STAFF_ASRAMA_TAMBAHAN",
-  "KEPALA_ASRAMA",
-  "WAKASEK_KESISWAAN",
   "GURU",
-  "WAKASEK_AKADEMIK",
-  "KEPALA_SEKOLAH",
-  "WALI_KELAS",
+  "PEGAWAI",
 ] as const;
 
 export type ManageableRole = (typeof MANAGEABLE_ROLES)[number];
@@ -98,6 +84,8 @@ function requiredProfileFields(
     grha: string;
     kelas: string;
     nip: string;
+    homeroomClass: string;
+    positions: string[];
   },
   ctx: z.RefinementCtx,
 ) {
@@ -136,6 +124,20 @@ function requiredProfileFields(
       path: ["nip"],
     });
   }
+
+  if (data.positions.includes("WALI_KELAS")) {
+    const homeroomClass = kelasSchema.safeParse(data.homeroomClass);
+
+    if (!homeroomClass.success) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          homeroomClass.error.issues[0]?.message ??
+          "Kelas tanggung jawab wajib diisi untuk jabatan Wali Kelas.",
+        path: ["homeroomClass"],
+      });
+    }
+  }
 }
 
 export const createAccountSchema = z
@@ -146,6 +148,8 @@ export const createAccountSchema = z
     grha: z.string().trim().optional().default(""),
     kelas: z.string().trim().optional().default(""),
     nip: z.string().trim().optional().default(""),
+    homeroomClass: z.string().trim().optional().default(""),
+    positions: z.array(z.string()).optional().default([]),
   })
   .superRefine((data, ctx) => {
     requiredProfileFields(
@@ -155,6 +159,8 @@ export const createAccountSchema = z
         grha: data.grha,
         kelas: data.kelas,
         nip: data.nip,
+        homeroomClass: data.homeroomClass,
+        positions: data.positions,
       },
       ctx,
     );
@@ -167,6 +173,7 @@ export const updateAccountSchema = z.object({
   grha: z.string().trim().optional().default(""),
   kelas: z.string().trim().optional().default(""),
   nip: z.string().trim().optional().default(""),
+  homeroomClass: z.string().trim().optional().default(""),
 });
 
 export const accountIdSchema = z.object({
@@ -185,14 +192,14 @@ export const importStaffRowSchema = z.object({
   role: z
     .string()
     .trim()
-    .min(1, "Nama peran wajib diisi.")
+    .min(1, "Jenis akun wajib diisi.")
     .transform((value, ctx) => {
       const role = staffRoleFromLabel(value);
 
       if (!role) {
         ctx.addIssue({
           code: "custom",
-          message: `Nama peran tidak dikenal. Pilih: ${STAFF_ROLE_OPTIONS.map(
+          message: `Jenis akun tidak dikenal. Pilih: ${STAFF_ROLE_OPTIONS.map(
             (option) => option.label,
           ).join(", ")}.`,
         });

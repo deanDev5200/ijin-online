@@ -1,5 +1,6 @@
 import type {
   ApprovalStatus,
+  ApprovalRole as DatabaseApprovalRole,
   RequestStatus,
   Role,
 } from "@/generated/prisma/enums";
@@ -53,7 +54,7 @@ export type ApprovalStepConfig = {
 export type ApprovalRowLike = {
   id: string;
   step: number;
-  role: Role;
+  role: DatabaseApprovalRole;
   status: ApprovalStatus;
   approverId?: string | null;
   label?: string | null;
@@ -70,7 +71,7 @@ export type ApprovalUser = {
   positions?: readonly StaffPosition[] | null;
 };
 
-function toApprovalRole(role: Role): ApprovalRole | null {
+function toApprovalRole(role: DatabaseApprovalRole): ApprovalRole | null {
   return isApprovalRole(role) ? role : null;
 }
 
@@ -173,7 +174,7 @@ export function actionableRequestScopes(user: ApprovalUser): Array<{
     some: {
       status: "PENDING";
       approverId: string | null;
-      role?: Role;
+      role?: DatabaseApprovalRole;
     };
   };
 }> {
@@ -183,7 +184,7 @@ export function actionableRequestScopes(user: ApprovalUser): Array<{
       some: {
         status: "PENDING";
         approverId: string | null;
-        role?: Role;
+        role?: DatabaseApprovalRole;
       };
     };
   }> = [

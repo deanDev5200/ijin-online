@@ -28,7 +28,6 @@ import { hashPassword } from "@/lib/auth/password";
 import { isStaffRole } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
 import {
-  defaultPositionsForRole,
   parseStaffPositions,
 } from "@/lib/permissions/positions";
 import {
@@ -64,9 +63,12 @@ function accountValues(formData: FormData) {
     grha: getFormValue(formData, "grha"),
     kelas: getFormValue(formData, "kelas"),
     nip: getFormValue(formData, "nip"),
+    homeroomClass: getFormValue(formData, "homeroomClass"),
     positions: formData.getAll("positions").map((value) => String(value)),
   };
 }
+
+class BulkAccountPurgeError extends Error {}
 
 export async function createAccountAction(
   _previousState: AccountActionState,
@@ -159,7 +161,10 @@ export async function createAccountAction(
             ? {
                 create: {
                   nip: data.nip,
-                  canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(data.role),
+                  canBeMentor: true,
+                  homeroomClass: positions.includes("WALI_KELAS")
+                    ? data.homeroomClass
+                    : null,
                 },
               }
             : undefined,
@@ -257,6 +262,16 @@ export async function updateAccountAction(
     }
   }
 
+  if (account.role !== "SISWA" && positions.includes("WALI_KELAS")) {
+    const homeroomClass = kelasSchema.safeParse(data.homeroomClass);
+
+    if (!homeroomClass.success) {
+      fieldErrors.homeroomClass = homeroomClass.error.issues.map(
+        (issue) => issue.message,
+      );
+    }
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
@@ -329,12 +344,18 @@ export async function updateAccountAction(
           where: { userId: account.id },
           update: {
             nip: data.nip || null,
-            canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(account.role),
+            canBeMentor: true,
+            homeroomClass: positions.includes("WALI_KELAS")
+              ? data.homeroomClass
+              : null,
           },
           create: {
             userId: account.id,
             nip: data.nip || null,
-            canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(account.role),
+            canBeMentor: true,
+            homeroomClass: positions.includes("WALI_KELAS")
+              ? data.homeroomClass
+              : null,
           },
         });
 
@@ -557,6 +578,85 @@ export async function deleteAccountAction(
   });
 
   redirect(`/admin/kelola-akun${returnQuery}`);
+}
+
+export async function deleteAllNonAdminAccountsAction(
+  _previousState: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  await requireRole("ADMIN");
+
+  if (
+    getFormValue(formData, "confirmation") !== "HAPUS SEMUA AKUN NON-ADMIN"
+  ) {
+    return {
+      status: "error",
+      message: "Ketik frasa konfirmasi dengan tepat untuk melanjutkan.",
+    };
+  }
+
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        const claimed = await tx.oneTimeAdminOperation.updateMany({
+          where: {
+            id: "bulk-account-delete",
+            completedAt: null,
+          },
+          data: { completedAt: new Date() },
+        });
+
+        if (claimed.count !== 1) {
+          throw new BulkAccountPurgeError(
+            "Fitur hapus massal sudah pernah digunakan dan tidak dapat diulang.",
+          );
+        }
+
+        const accounts = await tx.user.findMany({
+          where: { role: { not: "ADMIN" } },
+          select: { id: true },
+        });
+        const accountIds = accounts.map((account) => account.id);
+
+        if (accountIds.length === 0) {
+          throw new BulkAccountPurgeError(
+            "Tidak ada akun non-admin yang dapat dihapus.",
+          );
+        }
+
+        await tx.permissionRequest.deleteMany({
+          where: { requesterId: { in: accountIds } },
+        });
+        await tx.permissionRequestStudent.deleteMany({
+          where: { studentId: { in: accountIds } },
+        });
+        await tx.notification.deleteMany({
+          where: { userId: { in: accountIds } },
+        });
+        await tx.user.deleteMany({
+          where: { id: { in: accountIds } },
+        });
+      },
+      { timeout: 120_000 },
+    );
+  } catch (error) {
+    if (error instanceof BulkAccountPurgeError) {
+      return {
+        status: "error",
+        message: error.message,
+      };
+    }
+
+    console.error(error);
+    return {
+      status: "error",
+      message: "Terjadi kesalahan saat menghapus akun secara massal.",
+    };
+  }
+
+  revalidatePath("/admin/kelola-akun");
+  revalidatePath("/", "layout");
+  redirect("/admin/kelola-akun?bulkDeleted=1");
 }
 
 export async function importAccountsAction(
@@ -882,15 +982,9 @@ export async function importStaffAccountsAction(
                 staffProfile: {
                   create: {
                     nip: row.nip || null,
-                    canBeMentor: ["PEMBINA", "GURU", "STAFF_ASRAMA"].includes(row.role),
+                    canBeMentor: true,
                   },
                 },
-                positions: (() => {
-                  const defaults = defaultPositionsForRole(row.role);
-                  return defaults.length > 0
-                    ? { create: defaults.map((position) => ({ position })) }
-                    : undefined;
-                })(),
               },
             });
           }

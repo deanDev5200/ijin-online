@@ -1,6 +1,7 @@
 import {
   Bell,
   CalendarCheck2,
+  CalendarDays,
   ClipboardCheck,
   ClipboardList,
   FileClock,
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 
 import type { AppRole } from "@/lib/auth/roles";
+import { canAccessDispensationMonitoring } from "@/lib/permissions/monitoring-access";
+import type { StaffPosition } from "@/lib/permissions/positions";
 
 export type NavItem = {
   href: string;
@@ -69,14 +72,34 @@ const monitoringItem: NavItem = {
   icon: MonitorActivity,
 };
 
+const requestItems: NavItem[] = [
+  {
+    href: "/request-izin",
+    label: "Ajukan Izin",
+    icon: FilePlus2,
+  },
+  {
+    href: "/riwayat-request",
+    label: "Riwayat Izin",
+    icon: History,
+  },
+];
+
 const todayDispensationItem: NavItem = {
   href: "/dispen-hari-ini",
   label: "Dispen Hari Ini",
   icon: CalendarCheck2,
 };
 
+const recapItem: NavItem = {
+  href: "/rekap-dispen",
+  label: "Rekap Dispen",
+  icon: CalendarDays,
+};
+
 const staffSections: NavSection[] = [
   { title: "Ringkasan", items: [dashboardItem] },
+  { title: "Pengajuan", items: requestItems },
   { title: "Persetujuan", items: approvalItems },
   { title: "Pemantauan", items: [monitoringItem] },
   accountSection,
@@ -84,6 +107,7 @@ const staffSections: NavSection[] = [
 
 const wakasekSections: NavSection[] = [
   { title: "Ringkasan", items: [dashboardItem] },
+  { title: "Pengajuan", items: requestItems },
   { title: "Pemantauan", items: [monitoringItem] },
   { title: "Persetujuan", items: approvalItems },
   accountSection,
@@ -92,37 +116,11 @@ const wakasekSections: NavSection[] = [
 const navigationByRole: Record<AppRole, NavSection[]> = {
   SISWA: [
     { title: "Ringkasan", items: [dashboardItem] },
-    {
-      title: "Pengajuan",
-      items: [
-        {
-          href: "/request-izin",
-          label: "Ajukan Izin",
-          icon: FilePlus2,
-        },
-        {
-          href: "/riwayat-request",
-          label: "Riwayat Izin",
-          icon: History,
-        },
-      ],
-    },
+    { title: "Pengajuan", items: requestItems },
     accountSection,
   ],
-  PEMBINA: staffSections,
-  STAFF_ASRAMA: staffSections,
-  STAFF_ASRAMA_TAMBAHAN: staffSections,
-  KEPALA_ASRAMA: staffSections,
-  WAKASEK_KESISWAAN: wakasekSections,
   GURU: staffSections,
-  WAKASEK_AKADEMIK: staffSections,
-  KEPALA_SEKOLAH: staffSections,
-  WALI_KELAS: [
-    { title: "Ringkasan", items: [dashboardItem] },
-    { title: "Pemantauan", items: [todayDispensationItem, monitoringItem] },
-    { title: "Persetujuan", items: approvalItems },
-    accountSection,
-  ],
+  PEGAWAI: staffSections,
   ADMIN: [
     { title: "Ringkasan", items: [dashboardItem] },
     {
@@ -155,16 +153,48 @@ const navigationByRole: Record<AppRole, NavSection[]> = {
   ],
 };
 
-export function getNavigation(role: AppRole): NavSection[] {
-  return navigationByRole[role];
+export function getNavigation(
+  role: AppRole,
+  positions: readonly StaffPosition[] = [],
+): NavSection[] {
+  const sections = navigationByRole[role];
+
+  if (role !== "GURU" && role !== "PEGAWAI") {
+    return sections;
+  }
+
+  const monitoringItems: NavItem[] = [
+    ...(positions.includes("WALI_KELAS") ? [todayDispensationItem] : []),
+    ...(canAccessDispensationMonitoring({ role, positions })
+      ? [monitoringItem]
+      : []),
+    ...(positions.includes("WALI_KELAS") ||
+    positions.includes("WAKASEK_AKADEMIK")
+      ? [recapItem]
+      : []),
+  ];
+
+  const sectionsWithReports = sections.map((section) =>
+    section.title === "Pemantauan"
+      ? { ...section, items: monitoringItems }
+      : section,
+  );
+
+  return sectionsWithReports.filter((section) => section.items.length > 0);
 }
 
 export function isNavItemActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function getPageTitle(role: AppRole, pathname: string): string {
-  const items = navigationByRole[role].flatMap((section) => section.items);
+export function getPageTitle(
+  role: AppRole,
+  pathname: string,
+  positions: readonly StaffPosition[] = [],
+): string {
+  const items = getNavigation(role, positions).flatMap(
+    (section) => section.items,
+  );
 
   const matches = items
     .filter((item) => isNavItemActive(pathname, item.href))

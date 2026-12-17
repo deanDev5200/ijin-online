@@ -59,6 +59,7 @@ export const permissionRequestDetailSelect = {
   students: {
     select: {
       isRequester: true,
+      endedAt: true,
       student: {
         select: {
           id: true,
@@ -94,6 +95,11 @@ export const permissionRequestDetailSelect = {
           id: true,
           fullName: true,
           avatarUrl: true,
+          staffProfile: {
+            select: {
+              nip: true,
+            },
+          },
         },
       },
     },
@@ -119,6 +125,13 @@ export const permissionRequestListSelect = {
       name: true,
     },
   },
+  approvals: {
+    orderBy: { step: "asc" },
+    select: {
+      label: true,
+      status: true,
+    },
+  },
   requester: {
     select: {
       fullName: true,
@@ -127,6 +140,7 @@ export const permissionRequestListSelect = {
   students: {
     select: {
       studentId: true,
+      endedAt: true,
     },
   },
 } satisfies Prisma.PermissionRequestSelect;

@@ -9,6 +9,7 @@ import {
   PDF_PERMISSION_TYPES,
   serializeConfig,
 } from "../src/lib/permissions/config";
+import type { StaffPosition } from "../src/lib/permissions/positions";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -27,10 +28,8 @@ type SeedUser = {
   password: string;
   role:
     | "SISWA"
-    | "PEMBINA"
-    | "STAFF_ASRAMA"
-    | "KEPALA_ASRAMA"
-    | "WAKASEK_KESISWAAN"
+    | "GURU"
+    | "PEGAWAI"
     | "ADMIN";
   fullName: string;
   mustChangePassword?: boolean;
@@ -42,6 +41,7 @@ type SeedUser = {
   staff?: {
     nip: string;
   };
+  positions?: StaffPosition[];
 };
 
 async function seedUser(input: SeedUser) {
@@ -76,6 +76,11 @@ async function seedUser(input: SeedUser) {
       staffProfile: input.staff
         ? {
             create: input.staff,
+          }
+        : undefined,
+      positions: input.positions
+        ? {
+            create: input.positions.map((position) => ({ position })),
           }
         : undefined,
     },
@@ -149,34 +154,38 @@ async function main() {
       {
         username: generateUsername("Sari Wulandari"),
         password: INITIAL_PASSWORD,
-        role: "PEMBINA",
+        role: "GURU",
         fullName: "Sari Wulandari",
         mustChangePassword: true,
         staff: { nip: "198501012010012001" },
+        positions: ["MATTA_PITTA"],
       },
       {
         username: generateUsername("Andi Pratama"),
         password: INITIAL_PASSWORD,
-        role: "STAFF_ASRAMA",
+        role: "PEGAWAI",
         fullName: "Andi Pratama",
         mustChangePassword: true,
         staff: { nip: "198703152011011002" },
+        positions: ["STAF_ASRAMA"],
       },
       {
         username: generateUsername("Hendra Gunawan"),
         password: INITIAL_PASSWORD,
-        role: "KEPALA_ASRAMA",
+        role: "PEGAWAI",
         fullName: "Hendra Gunawan",
         mustChangePassword: true,
         staff: { nip: "197905202005011003" },
+        positions: ["KEPALA_ASRAMA"],
       },
       {
         username: generateUsername("Dewi Wakasek"),
         password: INITIAL_PASSWORD,
-        role: "WAKASEK_KESISWAAN",
+        role: "PEGAWAI",
         fullName: "Dewi Wakasek",
         mustChangePassword: true,
         staff: { nip: "198204102012012004" },
+        positions: ["WAKASEK_KESISWAAN"],
       },
     ];
 

@@ -48,7 +48,7 @@ export type StudentImportParseResult = {
 
 export const REQUIRED_STAFF_IMPORT_HEADERS = [
   "Nama Lengkap",
-  "Nama Peran",
+  "Jenis Akun",
 ] as const;
 
 export const STAFF_IMPORT_HEADERS = [
@@ -58,7 +58,7 @@ export const STAFF_IMPORT_HEADERS = [
 
 const STAFF_HEADER_LABELS: Record<string, string> = {
   fullName: "Nama Lengkap",
-  role: "Nama Peran",
+  role: "Jenis Akun",
   nip: "NIP",
 };
 
@@ -257,6 +257,13 @@ export async function parseStaffImportWorkbook(
     }
   }
 
+  if (
+    !headerIndex.has("jenis akun") &&
+    headerIndex.has("nama peran")
+  ) {
+    headerIndex.set("jenis akun", headerIndex.get("nama peran") ?? 0);
+  }
+
   const missingHeaders = REQUIRED_STAFF_IMPORT_HEADERS.filter(
     (header) => !headerIndex.has(header.toLowerCase()),
   );
@@ -268,7 +275,7 @@ export async function parseStaffImportWorkbook(
   }
 
   const getColumn = (header: (typeof REQUIRED_STAFF_IMPORT_HEADERS)[number]) =>
-    headerIndex.get(header.toLowerCase()) ?? 0;
+  headerIndex.get(header.toLowerCase()) ?? 0;
 
   const nipColumn = headerIndex.get("nip") ?? 0;
 
@@ -281,7 +288,7 @@ export async function parseStaffImportWorkbook(
     const row = sheet.getRow(rowNumber);
     const raw = {
       fullName: getCellText(row.getCell(getColumn("Nama Lengkap"))),
-      role: getCellText(row.getCell(getColumn("Nama Peran"))),
+      role: getCellText(row.getCell(getColumn("Jenis Akun"))),
       nip: nipColumn ? getCellText(row.getCell(nipColumn)) : "",
     };
 
@@ -388,7 +395,7 @@ function addStaffImportSheet(workbook: ExcelJS.Workbook): void {
 
   sheet.columns = [
     { header: "Nama Lengkap", key: "fullName", width: 30 },
-    { header: "Nama Peran", key: "role", width: 24 },
+    { header: "Jenis Akun", key: "role", width: 24 },
     { header: "NIP", key: "nip", width: 18 },
   ];
   styleTemplateHeader(sheet);
@@ -411,7 +418,7 @@ function addStaffImportSheet(workbook: ExcelJS.Workbook): void {
       formulae: [`"${roleOptions}"`],
       allowBlank: true,
       showErrorMessage: true,
-      errorTitle: "Nama peran tidak valid",
+      errorTitle: "Jenis akun tidak valid",
       error: `Pilih salah satu: ${STAFF_ROLE_OPTIONS.map(
         (option) => option.label,
       ).join(", ")}.`,
@@ -434,15 +441,15 @@ function addImportGuideSheet(workbook: ExcelJS.Workbook): void {
     ["Akun Pendidik", "Nama Lengkap", "Wajib. Nama lengkap tenaga pendidik, 3-100 karakter."],
     [
       "Akun Pendidik",
-      "Nama Peran",
+      "Jenis Akun",
       `Wajib. Pilih salah satu: ${STAFF_ROLE_OPTIONS.map(
         (option) => option.label,
-      ).join(", ")}. Nilai peran seperti ${STAFF_ROLE_OPTIONS.map(
+      ).join(", ")} (${STAFF_ROLE_OPTIONS.map(
         (option) => option.value,
-      ).join(", ")} juga diterima.`,
+      ).join(", ")}). Jabatan tambahan diatur admin setelah akun dibuat.`,
     ],
     ["Akun Pendidik", "NIP", "Opsional. Nomor Induk Pegawai, harus unik jika diisi. Kolom NIP boleh dikosongkan atau tidak disertakan; baris tanpa NIP tetap dibuat sebagai akun tanpa NIP. Gunakan format teks agar angka nol di depan tidak hilang."],
-    ["Akun Pendidik", "Contoh baris", "Siti Rahmawati | Pembina | 19870101 (NIP boleh dikosongkan)"],
+    ["Akun Pendidik", "Contoh baris", "Siti Rahmawati | Guru | 19870101 (NIP boleh dikosongkan)"],
     ["Umum", "Username", "Dibuat otomatis dari nama lengkap. Akun siswa: kata terakhir, maksimal 6 karakter. Akun pendidik: dua kata pertama tanpa awalan 'I'/'Ni', maksimal 9 karakter (mis. Gede Sucipta, S.Pd menjadi gedesucip). Tidak perlu diisi."],
     ["Umum", "Password", "Password awal otomatis 123456. Pengguna wajib membuat username dan password pribadi saat login pertama."],
     ["Umum", "Cara pakai", "Isi sheet Akun Siswa atau Akun Pendidik sesuai kebutuhan, lalu unggah melalui menu impor yang bersangkutan. Sheet yang tidak dipakai boleh dikosongkan."],
