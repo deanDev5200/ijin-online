@@ -25,7 +25,6 @@ import { requireAppUser } from "@/lib/auth/guards";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db";
 
-import { ProfileNameForm } from "./profile-name-form";
 import { ProfilePhotoForm } from "./profile-photo-form";
 
 export const metadata: Metadata = {
@@ -72,7 +71,7 @@ export default async function ProfilePage() {
       {isStudent ? (
         <Card className="bg-linear-to-br from-primary/5 via-background to-background">
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25">
               <Camera className="size-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
@@ -95,24 +94,19 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <Card>
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/25">
               <UserRound className="size-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <CardTitle className="text-base">Informasi pribadi</CardTitle>
               <CardDescription>
-                {isStudent
-                  ? "Nama lengkap dan data akademik dikelola oleh administrator asrama."
-                  : "Nama lengkap dapat Anda ubah sendiri. Data lain dikelola oleh administrator asrama."}
+                Nama lengkap ditetapkan saat akun dibuat. Data lain dikelola
+                oleh administrator asrama.
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
-            {isStudent ? (
-              <InfoItem label="Nama lengkap" value={user.fullName} />
-            ) : (
-              <ProfileNameForm fullName={user.fullName} />
-            )}
+            <InfoItem label="Nama lengkap" value={user.fullName} />
             <Separator />
             <dl className="grid gap-4 sm:grid-cols-2">
               <InfoItem label="Username" value={user.username} />
@@ -131,7 +125,7 @@ export default async function ProfilePage() {
 
         <Card>
           <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25">
               {isStudent ? (
                 <GraduationCap className="size-4" />
               ) : (
@@ -160,7 +154,7 @@ export default async function ProfilePage() {
               )}
             </dl>
             <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-blue-200/70 bg-blue-50/60 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white ring-1 ring-blue-500/20">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25">
                 <LockKeyhole className="size-3.5" />
               </span>
               <p>
@@ -174,7 +168,7 @@ export default async function ProfilePage() {
 
       <Card>
         <CardHeader className="grid-cols-[auto_1fr] items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/25">
             <KeyRound className="size-4" />
           </div>
           <div className="min-w-0 flex-1 space-y-1">

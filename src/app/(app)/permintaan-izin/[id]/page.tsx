@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
-import { PageHeader } from "@/components/page-header";
 import { RequestDetail } from "@/components/permission/request-detail";
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/lib/auth/guards";
@@ -40,18 +39,6 @@ export default async function StaffRequestDetailPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Detail Permintaan"
-        description="Tinjau informasi pengajuan sebelum memberikan keputusan persetujuan."
-      >
-        <Button variant="outline" asChild>
-          <Link href="/permintaan-izin">
-            <ArrowLeft />
-            Kembali ke antrean
-          </Link>
-        </Button>
-      </PageHeader>
-
       {query.updated === "1" ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
@@ -64,7 +51,18 @@ export default async function StaffRequestDetailPage({
         </div>
       ) : null}
 
-      <RequestDetail request={request} viewer={user}>
+      <RequestDetail
+        request={request}
+        viewer={user}
+        toolbar={
+          <Button variant="outline" asChild>
+            <Link href="/permintaan-izin">
+              <ArrowLeft />
+              Kembali ke antrean
+            </Link>
+          </Button>
+        }
+      >
         {canAct ? <ApprovalForm requestId={request.id} /> : null}
       </RequestDetail>
     </div>

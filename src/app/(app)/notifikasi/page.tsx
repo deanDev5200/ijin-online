@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -6,13 +6,14 @@ import {
   BellOff,
   CheckCheck,
   CheckCircle2,
-  Clock3,
+  Clock,
   Info,
   Trash2,
   XCircle,
 } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
+import { NotificationBellIcon } from "@/components/notification-bell-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,7 +99,7 @@ function getNotificationVisual(title: string, message: string) {
     text.includes("terkirim")
   ) {
     return {
-      Icon: Clock3,
+      Icon: Clock,
       wrap: "bg-amber-100 text-amber-700 ring-1 ring-amber-200",
       unreadWrap:
         "bg-amber-500 text-white shadow-[0_8px_18px_-12px_rgba(245,158,11,0.9)] ring-1 ring-amber-400/40",
@@ -152,7 +153,7 @@ export default async function NotificationsPage() {
         ) : null}
         {unreadCount > 0 ? (
           <Badge variant="secondary" className="gap-1.5">
-            <Bell className="size-3" />
+            <NotificationBellIcon className="size-4 object-contain" />
             {unreadCount} belum dibaca
           </Badge>
         ) : null}
@@ -183,8 +184,8 @@ export default async function NotificationsPage() {
       ) : (
         <Card>
           <CardHeader className="grid-cols-[auto_1fr_auto] items-center gap-3 space-y-0">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
-              <Bell className="size-4" />
+            <div className="flex size-10 shrink-0 items-center justify-center">
+              <NotificationBellIcon className="size-10 object-contain" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <CardTitle className="text-base">Kotak masuk</CardTitle>
@@ -221,11 +222,20 @@ export default async function NotificationsPage() {
                   >
                     <div
                       className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                        notification.isRead ? visual.wrap : visual.unreadWrap,
+                        "flex size-10 shrink-0 items-center justify-center",
+                        Icon !== Bell && "rounded-xl",
+                        Icon === Bell
+                          ? "bg-transparent"
+                          : notification.isRead
+                            ? visual.wrap
+                            : visual.unreadWrap,
                       )}
                     >
-                      <Icon className="size-4" />
+                      {Icon === Bell ? (
+                        <NotificationBellIcon className="size-8 object-contain" />
+                      ) : (
+                        <Icon className="size-4" />
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -290,3 +300,4 @@ export default async function NotificationsPage() {
     </div>
   );
 }
+

@@ -136,21 +136,13 @@ export default async function LoginPage({
         </p>
       </aside>
 
-      <main className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-linear-to-br from-blue-600 via-blue-500 to-sky-400 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:min-h-0 lg:items-center lg:justify-center lg:overflow-y-hidden lg:overscroll-none lg:bg-white lg:bg-none lg:px-8 lg:py-4">
+      <main className="login-mobile-panel relative flex min-h-dvh w-full flex-col justify-start overflow-x-hidden bg-[#071a3b] px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 lg:min-h-0 lg:items-center lg:justify-center lg:overflow-y-hidden lg:overscroll-none lg:bg-white lg:bg-none lg:px-8 lg:py-4">
         <div
-          className="pointer-events-none absolute -top-24 -left-24 size-80 rounded-full bg-sky-300/30 blur-3xl lg:hidden"
+          className="pointer-events-none absolute -top-36 -right-80 size-[30rem] rounded-full border border-white/10 lg:hidden"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute top-1/3 -right-24 size-80 rounded-full bg-indigo-400/25 blur-3xl lg:hidden"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-28 left-1/2 size-96 -translate-x-1/2 rounded-full bg-white/15 blur-3xl lg:hidden"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-blue-600/30 via-blue-500/10 to-transparent lg:hidden"
+          className="pointer-events-none absolute -bottom-[22rem] -left-[20rem] size-[34rem] rounded-full border border-white/10 lg:hidden"
           aria-hidden="true"
         />
         <div className="pointer-events-none absolute inset-0 hidden opacity-80 [background-image:radial-gradient(rgba(59,130,246,0.18)_1px,transparent_1px)] [background-size:22px_22px] lg:block" />
@@ -158,7 +150,7 @@ export default async function LoginPage({
         <div className="pointer-events-none absolute -bottom-32 -left-24 hidden size-96 rounded-full bg-indigo-300/20 blur-3xl lg:block" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-linear-to-t from-white/45 via-white/10 to-transparent lg:block" />
 
-        <div className="login-content relative mx-auto flex w-full max-w-md flex-1 flex-col justify-start py-6 lg:flex-none lg:justify-center lg:py-0">
+        <div className="login-content relative mx-auto flex w-full max-w-md flex-none flex-col justify-start py-0 lg:justify-center">
           <div className="mb-7 flex flex-col items-start gap-1.5 lg:hidden">
             <EdispenLogo
               variant="full"
@@ -192,7 +184,7 @@ export default async function LoginPage({
           </p>
         </div>
 
-        <p className="relative mt-6 text-center text-[11px] leading-relaxed text-white/75 lg:hidden">
+        <p className="relative mt-8 text-center text-[11px] leading-relaxed text-white/75 lg:hidden">
           © {new Date().getFullYear()} {appName} · Dikembangkan oleh Dhika Sumarta
         </p>
 

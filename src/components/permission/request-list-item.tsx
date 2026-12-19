@@ -1,8 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
-  Clock3,
+  Clock,
   FileText,
   MapPin,
   UserRound,
@@ -93,7 +93,7 @@ export function RequestListItem({
                 {formatDateRange(request.startDate, request.endDate)}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock3 className="size-3.5 shrink-0" />
+                <Clock className="size-3.5 shrink-0" />
                 {formatTimeRange(request.startTime, request.endTime)}
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -122,3 +122,4 @@ export function RequestListItem({
     </Link>
   );
 }
+

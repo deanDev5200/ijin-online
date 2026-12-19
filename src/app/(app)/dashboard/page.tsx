@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowUpRight,
-  Bell,
-  BellRing,
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
   ClipboardPlus,
-  Clock3,
+  Clock,
   ContactRound,
   FileClock,
   FileText,
@@ -50,15 +49,27 @@ type Stat = {
   hint: string;
   href: string;
   icon: LucideIcon;
+  iconSrc?: string;
+  iconWrapperClassName: string;
 };
 
 type QuickAction = {
   href: string;
   label: string;
   description: string;
-  icon: LucideIcon;
+  icon: LucideIcon | null;
+  iconSrc?: string;
   iconWrapperClassName?: string;
 };
+
+const quickActionIconClasses = [
+  "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25",
+  "bg-violet-100 text-violet-700 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/25",
+  "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
+  "bg-rose-100 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/25",
+  "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
+  "bg-orange-100 text-orange-700 ring-1 ring-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-400/25",
+];
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -107,13 +118,19 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Izin yang melibatkan Anda",
         href: "/riwayat-request?status=ALL",
         icon: FileText,
+        iconSrc: "/brand/history-approved.webp",
+        iconWrapperClassName:
+          "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
       },
       {
         label: "Menunggu",
         value: waiting,
         hint: "Sedang dalam proses persetujuan",
         href: "/riwayat-request?status=PENDING",
-        icon: Clock3,
+        icon: Clock,
+        iconSrc: "/brand/request-document.webp",
+        iconWrapperClassName:
+          "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
       },
       {
         label: "Disetujui",
@@ -121,6 +138,9 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Izin yang telah disetujui",
         href: "/riwayat-request?status=APPROVED",
         icon: CheckCircle2,
+        iconSrc: "/brand/approved-document.webp",
+        iconWrapperClassName:
+          "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25",
       },
     ];
   }
@@ -141,13 +161,19 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Seluruh pengajuan di sistem",
         href: "/admin/indeks-izin?status=ALL",
         icon: ClipboardList,
+        iconSrc: "/brand/request-document.webp",
+        iconWrapperClassName:
+          "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
       },
       {
         label: "Menunggu",
         value: waiting,
         hint: "Belum selesai diproses",
         href: "/admin/indeks-izin?status=PENDING",
-        icon: Clock3,
+        icon: Clock,
+        iconSrc: "/brand/request-clipboard.webp",
+        iconWrapperClassName:
+          "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
       },
       {
         label: "Disetujui",
@@ -155,6 +181,9 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Izin yang telah disetujui",
         href: "/admin/indeks-izin?status=APPROVED",
         icon: CheckCircle2,
+        iconSrc: "/brand/approved-document.webp",
+        iconWrapperClassName:
+          "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25",
       },
     ];
   }
@@ -180,13 +209,19 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
       hint: "Pengajuan yang pernah Anda tinjau",
       href: "/riwayat-approval?status=ALL",
       icon: FileClock,
+      iconSrc: "/brand/approval-history.webp",
+      iconWrapperClassName:
+        "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
     },
     {
       label: "Menunggu",
       value: waiting,
       hint: "Perlu ditinjau dan diputuskan",
       href: "/permintaan-izin",
-      icon: Clock3,
+      icon: Clock,
+      iconSrc: "/brand/request-document.webp",
+      iconWrapperClassName:
+        "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
     },
     {
       label: "Disetujui",
@@ -194,6 +229,9 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
       hint: "Keputusan yang Anda berikan",
       href: "/riwayat-approval?status=APPROVED",
       icon: CheckCircle2,
+      iconSrc: "/brand/approved-document.webp",
+      iconWrapperClassName:
+        "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25",
     },
   ];
 }
@@ -206,32 +244,36 @@ function getQuickActions(role: AppRole): QuickAction[] {
         label: "Ajukan Izin",
         description: "Buat dispensasi kegiatan asrama",
         icon: ClipboardPlus,
+        iconSrc: "/brand/request-clipboard.webp",
         iconWrapperClassName:
-          "bg-blue-100 text-blue-700 ring-1 ring-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/25",
+          "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25",
       },
       {
         href: "/riwayat-request",
         label: "Riwayat Izin",
         description: "Lihat pengajuan dan statusnya",
         icon: ScrollText,
+        iconSrc: "/brand/history-approved.webp",
         iconWrapperClassName:
-          "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
+          "bg-violet-100 text-violet-700 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/25",
       },
       {
         href: "/notifikasi",
         label: "Notifikasi",
         description: "Pemberitahuan terbaru",
-        icon: BellRing,
+        icon: null,
+        iconSrc: "/brand/notification-bell.webp",
         iconWrapperClassName:
-          "bg-cyan-100 text-cyan-700 ring-1 ring-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/25",
+          "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
       },
       {
         href: "/profil",
         label: "Profil",
         description: "Informasi akun Anda",
         icon: ContactRound,
+        iconSrc: "/brand/profile-card.webp",
         iconWrapperClassName:
-          "bg-indigo-100 text-indigo-700 ring-1 ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25",
+          "bg-rose-100 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/25",
       },
     ];
   }
@@ -243,12 +285,14 @@ function getQuickActions(role: AppRole): QuickAction[] {
         label: "Indeks Izin",
         description: "Rekap seluruh izin siswa",
         icon: ClipboardList,
+        iconSrc: "/brand/approved-document.webp",
       },
       {
         href: "/admin/kelola-akun",
         label: "Kelola Akun",
         description: "Buat dan kelola akun pengguna",
         icon: UsersRound,
+        iconSrc: "/brand/profile-card.webp",
       },
       {
         href: "/admin/pengaturan-perizinan",
@@ -260,7 +304,8 @@ function getQuickActions(role: AppRole): QuickAction[] {
         href: "/notifikasi",
         label: "Notifikasi",
         description: "Pemberitahuan terbaru",
-        icon: Bell,
+        icon: null,
+        iconSrc: "/brand/notification-bell.webp",
       },
     ];
   }
@@ -271,12 +316,14 @@ function getQuickActions(role: AppRole): QuickAction[] {
       label: "Ajukan Izin",
       description: "Ajukan dispensasi untuk diri Anda",
       icon: ClipboardPlus,
+      iconSrc: "/brand/request-clipboard.webp",
     },
     {
       href: "/riwayat-request",
       label: "Riwayat Izin",
       description: "Lihat pengajuan dan statusnya",
       icon: ScrollText,
+      iconSrc: "/brand/history-approved.webp",
     },
     {
       href: "/permintaan-izin",
@@ -289,18 +336,21 @@ function getQuickActions(role: AppRole): QuickAction[] {
       label: "Riwayat Approval",
       description: "Lihat keputusan yang pernah Anda berikan",
       icon: FileClock,
+      iconSrc: "/brand/approval-history.webp",
     },
     {
       href: "/notifikasi",
       label: "Notifikasi",
       description: "Pemberitahuan terbaru",
-      icon: Bell,
+      icon: null,
+      iconSrc: "/brand/notification-bell.webp",
     },
     {
       href: "/profil",
       label: "Profil",
       description: "Informasi akun Anda",
       icon: UserRound,
+      iconSrc: "/brand/profile-card.webp",
     },
   ];
 }
@@ -317,7 +367,7 @@ function AccountField({
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="mt-1 truncate text-sm font-medium">{value || "—"}</dd>
+      <dd className="mt-1 truncate text-sm font-medium">{value || "â€”"}</dd>
     </div>
   );
 }
@@ -374,7 +424,7 @@ export default async function DashboardPage({
             className="w-fit gap-1.5 border-white/30 bg-white/15 py-1 text-white backdrop-blur"
           >
             <ShieldCheck className="size-3.5 text-blue-100" />
-            Akun aktif · {ROLE_LABELS[user.role]}
+            Akun aktif Â· {ROLE_LABELS[user.role]}
           </Badge>
         </div>
       </div>
@@ -408,8 +458,26 @@ export default async function DashboardPage({
                       <ArrowUpRight className="size-3" />
                     </span>
                   </div>
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_10px_20px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25 transition-transform group-hover:scale-105">
-                    <stat.icon className="size-5" />
+                  <div
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105",
+                      stat.iconSrc
+                        ? "bg-transparent"
+                        : stat.iconWrapperClassName,
+                    )}
+                  >
+                    {stat.iconSrc ? (
+                      <Image
+                        src={stat.iconSrc}
+                        alt=""
+                        width={40}
+                        height={40}
+                        className="size-10 object-contain"
+                        unoptimized
+                      />
+                    ) : (
+                      <stat.icon className="size-5" />
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -438,8 +506,29 @@ export default async function DashboardPage({
                     : "border-blue-200/60 bg-white",
                 )}
               >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_8px_18px_-12px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/25">
-                  <action.icon className="size-4" />
+                <div
+                  className={cn(
+                    "flex size-10 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105",
+                    action.iconSrc
+                      ? "bg-transparent"
+                      : action.iconWrapperClassName ??
+                        quickActionIconClasses[
+                          index % quickActionIconClasses.length
+                        ],
+                  )}
+                >
+                  {action.iconSrc ? (
+                    <Image
+                      src={action.iconSrc}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="size-10 object-contain"
+                      unoptimized
+                    />
+                  ) : action.icon ? (
+                    <action.icon className="size-4" />
+                  ) : null}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -510,3 +599,4 @@ export default async function DashboardPage({
     </div>
   );
 }
+

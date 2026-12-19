@@ -74,6 +74,16 @@ export const SCHOOL_ACTIVITY_TYPE_NAMES = [
 ] as const;
 export const SCHOOL_ACTIVITY_DISPLAY_NAME = "Dispensasi Kegiatan Sekolah";
 
+/**
+ * Jenis izin yang bukan dispensasi kegiatan dan sengaja tidak ditampilkan
+ * di menu Monitoring Dispen Siswa.
+ */
+export const MONITORING_EXCLUDED_TYPE_NAMES = [
+  "Izin Penggunaan HP",
+  "Kunjungan Keluarga",
+  "Titipan Siswa",
+] as const;
+
 export const DEFAULT_APPROVAL_ROLES: ApprovalRole[] = [
   "STAFF_ASRAMA_TAMBAHAN",
   "KEPALA_ASRAMA",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ClockFading } from "lucide-react";
+import Image from "next/image";
 
 const timeFormatter = new Intl.DateTimeFormat("id-ID", {
   hour: "2-digit",
@@ -30,13 +30,14 @@ export function LiveClock({ initialNow }: { initialNow: string }) {
 
   return (
     <div className="clock-pill group inline-flex items-center gap-3 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 text-white shadow-[0_14px_34px_-24px_rgba(15,23,42,0.75)] backdrop-blur-sm">
-      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-[0_10px_20px_-10px_rgba(29,78,216,0.9)] ring-1 ring-white/20">
-        <ClockFading className="size-5" />
-        <span className="absolute -top-0.5 -right-0.5 flex size-3">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-blue-200 opacity-70" />
-          <span className="relative inline-flex size-3 rounded-full border-2 border-white bg-blue-300" />
-        </span>
-      </span>
+      <Image
+        src="/brand/live-clock.webp"
+        alt=""
+        width={56}
+        height={56}
+        className="size-12 shrink-0 rounded-xl object-cover sm:size-14"
+        unoptimized
+      />
       <span className="min-w-0 leading-tight">
         <span className="flex items-baseline gap-1.5">
           <span className="text-[15px] font-semibold tracking-tight text-white tabular-nums sm:text-base">

@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import {
   CalendarClock,
   CalendarDays,
-  Clock3,
+  Clock,
   MapPin,
   UserRound,
 } from "lucide-react";
@@ -199,11 +199,11 @@ export function DispensationCard({
             </Badge>
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            <span>NIS {entry.nis ?? "—"}</span>
-            <span aria-hidden="true">·</span>
-            <span>Kelas {entry.kelas ?? "—"}</span>
-            <span aria-hidden="true">·</span>
-            <span>{entry.grha ?? "—"}</span>
+            <span>NIS {entry.nis ?? "â€”"}</span>
+            <span aria-hidden="true">Â·</span>
+            <span>Kelas {entry.kelas ?? "â€”"}</span>
+            <span aria-hidden="true">Â·</span>
+            <span>{entry.grha ?? "â€”"}</span>
           </p>
           <p
             className={cn(
@@ -211,7 +211,7 @@ export function DispensationCard({
               style.countdown,
             )}
           >
-            <Clock3 className="size-3.5" />
+            <Clock className="size-3.5" />
             {getCountdown(phase, entry, now)}
           </p>
         </div>
@@ -296,3 +296,4 @@ export function DispensationCard({
     </article>
   );
 }
+

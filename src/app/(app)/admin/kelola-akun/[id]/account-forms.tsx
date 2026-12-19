@@ -115,14 +115,14 @@ export function AccountDetailsForm({ account }: { account: AccountDetails }) {
           <Input
             id="fullName"
             name="fullName"
-            defaultValue={state.values?.fullName ?? account.fullName}
-            required
-            minLength={3}
-            maxLength={100}
-            aria-invalid={Boolean(errors?.fullName?.[0])}
-            className="h-10"
+            value={account.fullName}
+            readOnly
+            aria-describedby="full-name-hint"
+            className="h-10 bg-muted/40"
           />
-          <FieldError message={errors?.fullName?.[0]} />
+          <p id="full-name-hint" className="text-xs text-muted-foreground">
+            Nama lengkap tidak dapat diubah setelah akun dibuat.
+          </p>
         </div>
 
         <div className="space-y-2">

@@ -1,7 +1,7 @@
-import {
+﻿import {
   Check,
   Circle,
-  Clock3,
+  Clock,
   MinusCircle,
   X,
 } from "lucide-react";
@@ -65,7 +65,7 @@ function StepIcon({
     return <MinusCircle className="size-3.5" />;
   }
 
-  return <Clock3 className="size-3.5" />;
+  return <Clock className="size-3.5" />;
 }
 
 export function ApprovalTimeline({
@@ -160,7 +160,7 @@ export function ApprovalTimeline({
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {approval.approver.fullName}
                   {approval.actedAt
-                    ? ` · ${formatDateTime(approval.actedAt)}`
+                    ? ` Â· ${formatDateTime(approval.actedAt)}`
                     : ""}
                 </p>
               ) : null}
@@ -184,3 +184,4 @@ export function ApprovalTimeline({
     </div>
   );
 }
+

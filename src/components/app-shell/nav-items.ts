@@ -23,6 +23,7 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  iconSrc?: string;
 };
 
 export type NavSection = {
@@ -40,12 +41,14 @@ const notificationsItem: NavItem = {
   href: "/notifikasi",
   label: "Notifikasi",
   icon: Bell,
+  iconSrc: "/brand/notification-bell.webp",
 };
 
 const profileItem: NavItem = {
   href: "/profil",
   label: "Profil",
   icon: UserRound,
+  iconSrc: "/brand/profile-card.webp",
 };
 
 const accountSection: NavSection = {
@@ -58,11 +61,13 @@ const approvalItems: NavItem[] = [
     href: "/permintaan-izin",
     label: "Permintaan Izin",
     icon: ClipboardCheck,
+    iconSrc: "/brand/request-document.webp",
   },
   {
     href: "/riwayat-approval",
     label: "Riwayat Approval",
     icon: FileClock,
+    iconSrc: "/brand/approval-history.webp",
   },
 ];
 
@@ -77,11 +82,13 @@ const requestItems: NavItem[] = [
     href: "/request-izin",
     label: "Ajukan Izin",
     icon: FilePlus2,
+    iconSrc: "/brand/request-clipboard.webp",
   },
   {
     href: "/riwayat-request",
     label: "Riwayat Izin",
     icon: History,
+    iconSrc: "/brand/history-approved.webp",
   },
 ];
 
@@ -105,14 +112,6 @@ const staffSections: NavSection[] = [
   accountSection,
 ];
 
-const wakasekSections: NavSection[] = [
-  { title: "Ringkasan", items: [dashboardItem] },
-  { title: "Pengajuan", items: requestItems },
-  { title: "Pemantauan", items: [monitoringItem] },
-  { title: "Persetujuan", items: approvalItems },
-  accountSection,
-];
-
 const navigationByRole: Record<AppRole, NavSection[]> = {
   SISWA: [
     { title: "Ringkasan", items: [dashboardItem] },
@@ -130,6 +129,7 @@ const navigationByRole: Record<AppRole, NavSection[]> = {
           href: "/admin/kelola-akun",
           label: "Kelola Akun",
           icon: UsersRound,
+          iconSrc: "/brand/profile-card.webp",
         },
         {
           href: "/admin/pengaturan-perizinan",
@@ -145,6 +145,7 @@ const navigationByRole: Record<AppRole, NavSection[]> = {
           href: "/admin/indeks-izin",
           label: "Indeks Izin",
           icon: ClipboardList,
+          iconSrc: "/brand/approved-document.webp",
         },
         { href: "/monitoring-dispen", label: "Monitoring Dispen", icon: MonitorActivity },
       ],

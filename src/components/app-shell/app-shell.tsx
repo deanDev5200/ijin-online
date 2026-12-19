@@ -2,9 +2,9 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Bell,
   ChevronDown,
   KeyRound,
   LogOut,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { EdispenLogo } from "@/components/edispen-logo";
+import { NotificationBellIcon } from "@/components/notification-bell-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -87,16 +88,27 @@ function SidebarLink({
             : "text-muted-foreground hover:bg-sidebar-accent/75 hover:text-sidebar-accent-foreground",
       )}
     >
-      <item.icon
-        className={cn(
-          "size-4 shrink-0",
-          active
-            ? "text-white"
-            : mobile
-              ? "text-blue-600/85 group-hover:text-blue-800"
-              : "text-blue-600/70 group-hover:text-sidebar-accent-foreground",
-        )}
-      />
+      {item.iconSrc ? (
+        <Image
+          src={item.iconSrc}
+          alt=""
+          width={32}
+          height={32}
+          className="size-7 shrink-0 object-contain"
+          unoptimized
+        />
+      ) : (
+        <item.icon
+          className={cn(
+            "size-4 shrink-0",
+            active
+              ? "text-white"
+              : mobile
+                ? "text-blue-600/85 group-hover:text-blue-800"
+                : "text-blue-600/70 group-hover:text-sidebar-accent-foreground",
+          )}
+        />
+      )}
       <span className="flex-1 truncate">{item.label}</span>
       {showUnread ? (
         <span
@@ -356,7 +368,7 @@ export function AppShell({
             aria-label={notificationLabel}
           >
             <Link href="/notifikasi">
-              <Bell className="size-5" />
+              <NotificationBellIcon className="size-8" />
               {unreadCount > 0 ? (
                 <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-semibold text-white ring-2 ring-background">
                   {unreadCount > 9 ? "9+" : unreadCount}

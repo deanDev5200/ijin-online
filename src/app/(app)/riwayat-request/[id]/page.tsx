@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Download } from "lucide-react";
 
-import { PageHeader } from "@/components/page-header";
 import { RequestDetail } from "@/components/permission/request-detail";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
@@ -61,8 +60,9 @@ export default async function StudentRequestDetailPage({
   const canDelete =
     request.requesterId === user.id && !isPendingStatus(request.status);
   const canDownloadForm =
-    request.requesterId === user.id &&
+    isIncluded &&
     request.status === "APPROVED" &&
+    request.approvals.length > 0 &&
     request.approvals.every((approval) => approval.status === "APPROVED");
   const studentEntry = request.students.find(
     (item) => item.student.id === user.id,
@@ -91,26 +91,6 @@ export default async function StudentRequestDetailPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Detail Izin"
-        description="Pantau status persetujuan dan informasi lengkap pengajuan izin."
-      >
-        {canDownloadForm ? (
-          <Button asChild>
-            <a href={`/riwayat-request/${request.id}/formulir`}>
-              <Download />
-              Unduh formulir PNG
-            </a>
-          </Button>
-        ) : null}
-        <Button variant="outline" asChild>
-          <Link href="/riwayat-request">
-            <ArrowLeft />
-            Kembali ke riwayat
-          </Link>
-        </Button>
-      </PageHeader>
-
       {query.created === "1" ? (
         <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary shadow-xs">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/10">
@@ -136,7 +116,27 @@ export default async function StudentRequestDetailPage({
         </div>
       ) : null}
 
-      <RequestDetail request={request}>
+      <RequestDetail
+        request={request}
+        toolbar={
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/riwayat-request">
+                <ArrowLeft />
+                Kembali ke riwayat
+              </Link>
+            </Button>
+            {canDownloadForm ? (
+              <Button asChild>
+                <a href={`/riwayat-request/${request.id}/formulir`}>
+                  <Download />
+                  Unduh formulir PDF
+                </a>
+              </Button>
+            ) : null}
+          </>
+        }
+      >
         {canManageDispensation && phase ? (
           <StudentDispensationActions
             requestId={request.id}

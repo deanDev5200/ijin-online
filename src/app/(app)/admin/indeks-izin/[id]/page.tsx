@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-import { PageHeader } from "@/components/page-header";
 import { RequestDetail } from "@/components/permission/request-detail";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
@@ -29,19 +28,17 @@ export default async function AdminRequestDetailPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Detail Izin"
-        description="Lihat informasi lengkap pengajuan dan keputusan penyetujunya."
-      >
-        <Button variant="outline" asChild>
-          <Link href="/admin/indeks-izin">
-            <ArrowLeft />
-            Kembali ke indeks
-          </Link>
-        </Button>
-      </PageHeader>
-
-      <RequestDetail request={request} />
+      <RequestDetail
+        request={request}
+        toolbar={
+          <Button variant="outline" asChild>
+            <Link href="/admin/indeks-izin">
+              <ArrowLeft />
+              Kembali ke indeks
+            </Link>
+          </Button>
+        }
+      />
     </div>
   );
 }

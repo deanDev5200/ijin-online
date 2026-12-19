@@ -1,57 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 
 import { requireAppUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db";
 import type { ActionState } from "@/lib/form-state";
-
-const updateNameSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(3, "Nama lengkap minimal 3 karakter.")
-    .max(100, "Nama lengkap maksimal 100 karakter."),
-});
-
-export async function updateFullNameAction(
-  _previousState: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const user = await requireAppUser();
-
-  if (user.role === "SISWA") {
-    return {
-      status: "error",
-      message: "Nama lengkap siswa hanya dapat diubah oleh administrator.",
-    };
-  }
-
-  const parsed = updateNameSchema.safeParse({
-    fullName: formData.get("fullName") ?? "",
-  });
-
-  if (!parsed.success) {
-    return {
-      status: "error",
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-    };
-  }
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { fullName: parsed.data.fullName },
-  });
-
-  revalidatePath("/profil");
-  revalidatePath("/", "layout");
-
-  return {
-    status: "success",
-    message: "Nama lengkap berhasil diperbarui.",
-  };
-}
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);

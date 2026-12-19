@@ -121,7 +121,7 @@ export default async function AccountDetailPage({
     <div className="space-y-6">
       <PageHeader
         title="Detail Akun"
-        description="Perbarui identitas akun, reset kredensial, atau hapus akun secara permanen beserta riwayatnya."
+        description="Perbarui data profil, reset kredensial, atau hapus akun secara permanen beserta riwayatnya."
       >
         <Button variant="outline" asChild>
           <Link href={`/admin/kelola-akun${returnQuery}`}>

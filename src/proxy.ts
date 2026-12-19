@@ -36,6 +36,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return NextResponse.next();
   }
 
+  if (/^\/verifikasi-izin\/[^/]+$/u.test(pathname)) {
+    return NextResponse.next();
+  }
+
   const session = await readSession(request);
 
   if (pathname === "/") {

@@ -317,13 +317,6 @@ export async function updateAccountAction(
 
   try {
     await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: account.id },
-        data: {
-          fullName: data.fullName,
-        },
-      });
-
       if (account.role === "SISWA") {
         await tx.studentProfile.upsert({
           where: { userId: account.id },
