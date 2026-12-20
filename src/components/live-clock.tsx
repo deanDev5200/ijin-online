@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { Clock } from "lucide-react";
 
 const timeFormatter = new Intl.DateTimeFormat("id-ID", {
   hour: "2-digit",
@@ -24,30 +24,24 @@ export function LiveClock({ initialNow }: { initialNow: string }) {
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
-
     return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <div className="clock-pill group inline-flex items-center gap-3 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 text-white shadow-[0_14px_34px_-24px_rgba(15,23,42,0.75)] backdrop-blur-sm">
-      <Image
-        src="/brand/live-clock.webp"
-        alt=""
-        width={56}
-        height={56}
-        className="size-12 shrink-0 rounded-xl object-cover sm:size-14"
-        unoptimized
-      />
+    <div className="inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/12 px-3.5 py-2.5 text-white shadow-[0_14px_34px_-24px_rgba(15,23,42,0.75)] backdrop-blur-sm">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+        <Clock className="size-5 text-white" aria-hidden="true" />
+      </span>
       <span className="min-w-0 leading-tight">
-        <span className="flex items-baseline gap-1.5">
-          <span className="text-[15px] font-semibold tracking-tight text-white tabular-nums sm:text-base">
+        <span className="flex items-baseline gap-2">
+          <span className="text-lg font-semibold tracking-tight text-white tabular-nums sm:text-xl">
             {timeFormatter.format(now)}
           </span>
-          <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white ring-1 ring-white/25">
+          <span className="rounded-md bg-white/18 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-blue-50 ring-1 ring-white/20">
             WITA
           </span>
         </span>
-        <span className="block truncate text-[11px] text-blue-100">
+        <span className="mt-0.5 block truncate text-[11px] text-blue-100/95 sm:text-xs">
           {dateFormatter.format(now)}
         </span>
       </span>

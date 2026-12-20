@@ -118,7 +118,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Izin yang melibatkan Anda",
         href: "/riwayat-request?status=ALL",
         icon: FileText,
-        iconSrc: "/brand/history-approved.webp",
+        iconSrc: "/brand/request-document.webp",
         iconWrapperClassName:
           "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
       },
@@ -128,7 +128,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Sedang dalam proses persetujuan",
         href: "/riwayat-request?status=PENDING",
         icon: Clock,
-        iconSrc: "/brand/request-document.webp",
+        iconSrc: "/brand/history-approved.webp",
         iconWrapperClassName:
           "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
       },
@@ -161,7 +161,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Seluruh pengajuan di sistem",
         href: "/admin/indeks-izin?status=ALL",
         icon: ClipboardList,
-        iconSrc: "/brand/request-document.webp",
+        iconSrc: "/brand/request-clipboard.webp",
         iconWrapperClassName:
           "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
       },
@@ -171,7 +171,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
         hint: "Belum selesai diproses",
         href: "/admin/indeks-izin?status=PENDING",
         icon: Clock,
-        iconSrc: "/brand/request-clipboard.webp",
+        iconSrc: "/brand/request-document.webp",
         iconWrapperClassName:
           "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
       },
@@ -209,7 +209,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
       hint: "Pengajuan yang pernah Anda tinjau",
       href: "/riwayat-approval?status=ALL",
       icon: FileClock,
-      iconSrc: "/brand/approval-history.webp",
+      iconSrc: "/brand/request-document.webp",
       iconWrapperClassName:
         "bg-sky-100 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/25",
     },
@@ -219,7 +219,7 @@ async function getStats(user: SessionUser): Promise<Stat[]> {
       hint: "Perlu ditinjau dan diputuskan",
       href: "/permintaan-izin",
       icon: Clock,
-      iconSrc: "/brand/request-document.webp",
+      iconSrc: "/brand/approval-history.webp",
       iconWrapperClassName:
         "bg-amber-100 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25",
     },
