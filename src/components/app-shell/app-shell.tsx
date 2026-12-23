@@ -322,10 +322,12 @@ export function AppShell({
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
+                type="button"
                 variant="default"
                 size="icon"
                 className="rounded-xl bg-linear-to-br from-blue-700 to-indigo-700 text-white shadow-[0_10px_22px_-14px_rgba(29,78,216,0.9)] ring-1 ring-blue-500/30 hover:from-blue-800 hover:to-indigo-800 hover:text-white lg:hidden"
                 aria-label="Buka menu navigasi"
+                aria-expanded={mobileOpen}
               >
                 <Menu className="size-5" />
               </Button>

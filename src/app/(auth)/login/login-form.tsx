@@ -19,7 +19,7 @@ function SubmitButton() {
     <Button
       type="submit"
       size="lg"
-      className="h-12 w-full rounded-2xl bg-linear-to-r from-blue-600 via-blue-500 to-indigo-600 text-base font-semibold text-white shadow-lg shadow-blue-500/30 transition-all duration-150 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/35 active:scale-[0.98]"
+      className="h-10 w-full rounded-2xl bg-linear-to-r from-blue-600 via-blue-500 to-indigo-600 text-base font-semibold text-white shadow-lg shadow-blue-500/30 transition-all duration-150 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/35 active:scale-[0.98] lg:h-12"
       disabled={pending}
     >
       {pending ? (
@@ -53,11 +53,11 @@ export function LoginForm({
   const passwordError = state.fieldErrors?.password?.[0];
 
   return (
-    <div className="space-y-4">
-      <form action={formAction} className="space-y-4" noValidate>
+    <div className="space-y-3 lg:space-y-4">
+      <form action={formAction} className="space-y-3 lg:space-y-4" noValidate>
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
-        <div className="space-y-1.5">
+        <div className="space-y-1 lg:space-y-1.5">
           <Label htmlFor="username" className="font-semibold text-blue-950">
             Username
           </Label>
@@ -76,7 +76,7 @@ export function LoginForm({
               minLength={3}
               maxLength={20}
               aria-invalid={Boolean(usernameError)}
-              className="h-12 rounded-2xl border-slate-200/80! bg-slate-50/80! pl-11 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15"
+              className="h-10 rounded-2xl border-slate-200/80! bg-slate-50/80! pl-11 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15 lg:h-12"
             />
           </div>
           {usernameError ? (
@@ -84,7 +84,7 @@ export function LoginForm({
           ) : null}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1 lg:space-y-1.5">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="password" className="font-semibold text-blue-950">
               Password
@@ -101,7 +101,7 @@ export function LoginForm({
             required
             maxLength={72}
             aria-invalid={Boolean(passwordError)}
-            className="h-12 rounded-2xl border-slate-200/80! bg-slate-50/80! pr-14 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15"
+            className="h-10 rounded-2xl border-slate-200/80! bg-slate-50/80! pr-14 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15 lg:h-12"
           />
           {passwordError ? (
             <p className="text-xs text-destructive">{passwordError}</p>

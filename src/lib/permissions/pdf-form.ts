@@ -248,7 +248,7 @@ function drawDepositStudents(
     drawText(page, item.name, 182.4, y, font, 12, 164);
     drawText(page, item.quantity, 359.7, y, font, 12, 44);
     drawText(page, item.unit, 410.7, y, font, 12, 48);
-    drawText(page, item.note, 530.5, y, font, 12, 64);
+    drawText(page, item.note, 530.5, y, font, 8, 21);
   });
 }
 
@@ -325,14 +325,12 @@ function drawHomeFields(
   const profile = student?.studentProfile;
   const start = dateParts(request.startDate);
   const end = dateParts(request.endDate);
-  drawField(page, student?.fullName ?? request.requester.fullName, 200.7, 419.6, 660, font);
-  drawField(page, profile?.kelas, 200.7, 399, 660, font);
-  drawField(page, profile?.grha, 200.7, 378.2, 660, font);
-  drawField(page, start.full, 202.6, 357.6, 167, font);
-  drawField(page, request.startTime, 450, 357.6, 100, font);
-  drawField(page, end.full, 202.3, 336.8, 167, font);
-  drawField(page, request.endTime, 450, 336.8, 100, font);
-  drawMultilineField(page, request.purpose, 200.3, [316.2, 296], 650, font);
+  drawField(page, student?.fullName ?? request.requester.fullName, 200.7, 419.6, 690, font);
+  drawField(page, profile?.kelas, 200.7, 399, 690, font);
+  drawField(page, profile?.grha, 200.7, 378.2, 690, font);
+  drawField(page, `${start.full}, pukul ${request.startTime}`, 202.6, 357.6, 690, font);
+  drawField(page, `${end.full}, pukul ${request.endTime}`, 202.3, 336.8, 690, font);
+  drawMultilineField(page, request.purpose, 200.3, [316.2, 296], 690, font);
 }
 
 type ApprovalArea = {
@@ -348,7 +346,7 @@ function getApprovalArea(kind: FormKind, pageWidth: number): ApprovalArea {
     case "curfew":
       return { x: 36, y: 70, width: pageWidth - 72, height: 185, columns: 2 };
     case "deposit":
-      return { x: 36, y: 170, width: pageWidth - 72, height: 190, columns: 2 };
+      return { x: 36, y: 170, width: pageWidth - 72, height: 190, columns: 3 };
     case "activity":
       return { x: 36, y: 35, width: pageWidth - 72, height: 255, columns: 3 };
     case "visit":
@@ -419,7 +417,7 @@ function drawDynamicApprovals(
   const columns = Math.min(area.columns, approvals.length);
   const rows = Math.ceil(approvals.length / columns);
   const colWidth = area.width / columns;
-  const rowHeight = Math.max(112, Math.min(140, Math.floor(area.height / rows)));
+  const rowHeight = Math.floor(area.height / rows);
   const startY = area.y + area.height - 10;
 
   approvals.forEach((approval, index) => {
@@ -439,11 +437,10 @@ function drawDynamicApprovals(
       width: qrSize,
       height: qrSize,
     });
-    drawCenteredText(page, "Verifikasi", centerX, topY - 16 - qrSize - 12, regular, 9, colWidth - 16);
-    drawCenteredText(page, approval.approver?.fullName ?? "-", centerX, topY - 16 - qrSize - 30, regular, 10, colWidth - 16);
+    drawCenteredText(page, approval.approver?.fullName ?? "-", centerX, topY - 72, regular, 10, colWidth - 16);
     const nip = approval.approver?.staffProfile?.nip;
     if (nip) {
-      drawCenteredText(page, `NIP. ${nip}`, centerX, topY - 16 - qrSize - 44, regular, 9, colWidth - 16);
+      drawCenteredText(page, `NIP. ${nip}`, centerX, topY - 86, regular, 9, colWidth - 16);
     }
   });
 }
