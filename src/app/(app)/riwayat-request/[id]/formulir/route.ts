@@ -3,7 +3,6 @@ import { createPermissionFormPdf } from "@/lib/permissions/pdf-form";
 import {
   findPermissionRequestDetail,
 } from "@/lib/permissions/queries";
-import { createPermissionVerificationToken } from "@/lib/permissions/verification-token";
 
 export const runtime = "nodejs";
 
@@ -19,7 +18,7 @@ function createFileName(typeName: string): string {
 }
 
 export async function GET(
-  httpRequest: Request,
+  _httpRequest: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await requireAppUser();
@@ -45,18 +44,7 @@ export async function GET(
     );
   }
 
-  const token = createPermissionVerificationToken(permissionRequest.id);
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/u, "");
-  const origin = baseUrl || new URL(httpRequest.url).origin;
-  const verificationUrl = new URL(
-    `/verifikasi-izin/${encodeURIComponent(permissionRequest.id)}`,
-    origin,
-  );
-  verificationUrl.searchParams.set("token", token);
-  const pdf = await createPermissionFormPdf(
-    permissionRequest,
-    verificationUrl.toString(),
-  );
+  const pdf = await createPermissionFormPdf(permissionRequest);
   const filename = createFileName(permissionRequest.type.name);
 
   return new Response(new Uint8Array(pdf), {

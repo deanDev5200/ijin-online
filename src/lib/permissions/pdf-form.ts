@@ -22,6 +22,7 @@ const TEMPLATE_PATH = path.join(
 );
 const WHITE = rgb(1, 1, 1);
 const BLACK = rgb(0, 0, 0);
+const REQUEST_HISTORY_URL = "http://202.162.215.133:3005/riwayat-request";
 
 type FormKind =
   | "curfew"
@@ -30,13 +31,17 @@ type FormKind =
   | "visit"
   | "exit"
   | "phone"
-  | "home";
+  | "home"
+  | "schoolActivity";
 
 type StudentEntry = PermissionRequestDetail["students"][number];
 type ApprovalEntry = PermissionRequestDetail["approvals"][number];
 
 function getFormKind(typeName: string): FormKind {
-  const name = typeName.toLocaleLowerCase("id");
+  const name = typeName.trim().toLocaleLowerCase("id");
+  if (name.includes("kegiatan") && name.includes("sekolah")) {
+    return "schoolActivity";
+  }
   if (name.includes("titipan")) return "deposit";
   if (name.includes("kunjungan")) return "visit";
   if (name.includes("penggunaan hp") || name.includes("izin hp")) {
@@ -53,6 +58,7 @@ function getTemplatePage(kind: FormKind): number {
     case "curfew": return 0;
     case "deposit": return 1;
     case "activity": return 2;
+    case "schoolActivity": return 2;
     case "visit": return 3;
     case "exit": return 4;
     case "phone": return 5;
@@ -348,6 +354,7 @@ function getApprovalArea(kind: FormKind, pageWidth: number): ApprovalArea {
     case "deposit":
       return { x: 36, y: 170, width: pageWidth - 72, height: 190, columns: 3 };
     case "activity":
+    case "schoolActivity":
       return { x: 36, y: 35, width: pageWidth - 72, height: 255, columns: 3 };
     case "visit":
       return { x: 36, y: 250, width: pageWidth - 72, height: 260, columns: 2 };
@@ -391,6 +398,19 @@ function getApprovalLabel(
   return approvalLabelForRole(approval.role);
 }
 
+function drawSchoolActivityTitle(page: PDFPage, bold: PDFFont): void {
+  coverField(page, 150, 774, 312, 19);
+  drawCenteredText(
+    page,
+    "FORM DISPENSASI KEGIATAN SEKOLAH",
+    page.getWidth() / 2,
+    774,
+    bold,
+    12,
+    page.getWidth() - 100,
+  );
+}
+
 function drawDynamicApprovals(
   page: PDFPage,
   request: PermissionRequestDetail,
@@ -403,13 +423,16 @@ function drawDynamicApprovals(
     .sort((a, b) => a.step - b.step);
   if (approvals.length === 0) return;
 
-  const area = getApprovalArea(getFormKind(request.type.name), page.getWidth());
-  // Tutup area approval bawaan template, lalu gambar ulang hanya approval yang ada di web.
+  const kind = getFormKind(request.type.name);
+  const area = getApprovalArea(kind, page.getWidth());
+  // Hapus tanda tangan contoh pada template sebelum menggambar persetujuan yang sebenarnya.
+  const clearPadding =
+    kind === "activity" || kind === "schoolActivity" ? 50 : 20;
   page.drawRectangle({
     x: 0,
     y: 0,
     width: page.getWidth(),
-    height: area.y + area.height + 10,
+    height: area.y + area.height + clearPadding,
     color: WHITE,
     borderColor: WHITE,
   });
@@ -437,12 +460,31 @@ function drawDynamicApprovals(
       width: qrSize,
       height: qrSize,
     });
-    drawCenteredText(page, approval.approver?.fullName ?? "-", centerX, topY - 72, regular, 10, colWidth - 16);
+    drawCenteredText(
+      page,
+      approval.approver?.fullName ?? "-",
+      centerX,
+      topY - 72,
+      regular,
+      10,
+      colWidth - 16,
+    );
     const nip = approval.approver?.staffProfile?.nip;
     if (nip) {
       drawCenteredText(page, `NIP. ${nip}`, centerX, topY - 86, regular, 9, colWidth - 16);
     }
   });
+}
+
+function drawStudentTableHeader(
+  page: PDFPage,
+  templatePage: number,
+  bold: PDFFont,
+): void {
+  if (templatePage !== 2) return;
+
+  coverField(page, 367, 696, 36, 12);
+  drawCenteredText(page, "NIS", 385, 696, bold, 10, 36);
 }
 
 function drawFormFields(
@@ -473,12 +515,16 @@ function drawFormFields(
     offset + (templatePage === 2 ? 15 : 10),
   );
   drawTableStudents(page, students, fonts.regular, templatePage);
+  drawStudentTableHeader(page, templatePage, fonts.bold);
 
   switch (kind) {
     case "curfew":
       drawCurfewFields(page, request, fonts.regular);
       break;
     case "activity":
+      drawActivityFields(page, request, fonts.regular);
+      break;
+    case "schoolActivity":
       drawActivityFields(page, request, fonts.regular);
       break;
     case "exit":
@@ -492,24 +538,12 @@ function drawFormFields(
 
 export async function createPermissionFormPdf(
   request: PermissionRequestDetail,
-  verificationUrl: string,
 ): Promise<Buffer> {
   const kind = getFormKind(request.type.name);
-  const templateBytes = await readFile(TEMPLATE_PATH);
-  const template = await PDFDocument.load(templateBytes);
   const output = await PDFDocument.create();
-  const pageIndex = getTemplatePage(kind);
-  const studentCount = listStudents(request, kind).length;
-  const rowLimit =
-    kind === "activity" ? 15 : kind === "visit" || kind === "home" || kind === "deposit" ? 1 : 10;
-  const pageCount = Math.max(1, Math.ceil(studentCount / rowLimit));
-  const copiedPages = await output.copyPages(
-    template,
-    Array.from({ length: pageCount }, () => pageIndex),
-  );
   const regular = await output.embedFont(StandardFonts.TimesRoman);
   const bold = await output.embedFont(StandardFonts.TimesRomanBold);
-  const qrBuffer = await QRCode.toBuffer(verificationUrl, {
+  const qrBuffer = await QRCode.toBuffer(REQUEST_HISTORY_URL, {
     type: "png",
     width: 320,
     margin: 1,
@@ -517,10 +551,29 @@ export async function createPermissionFormPdf(
   });
   const qrImage = await output.embedPng(qrBuffer);
 
+  const templateBytes = await readFile(TEMPLATE_PATH);
+  const template = await PDFDocument.load(templateBytes);
+  const pageIndex = getTemplatePage(kind);
+  const studentCount = listStudents(request, kind).length;
+  const rowLimit =
+    kind === "activity" || kind === "schoolActivity"
+      ? 15
+      : kind === "visit" || kind === "home" || kind === "deposit"
+        ? 1
+        : 10;
+  const pageCount = Math.max(1, Math.ceil(studentCount / rowLimit));
+  const copiedPages = await output.copyPages(
+    template,
+    Array.from({ length: pageCount }, () => pageIndex),
+  );
+
   copiedPages.forEach((page, index) => {
     output.addPage(page);
     const offset = index * rowLimit;
     drawFormFields(page, request, kind, pageIndex, offset, { regular, bold });
+    if (kind === "schoolActivity") {
+      drawSchoolActivityTitle(page, bold);
+    }
     // Hanya render approval yang benar-benar ada di web (data request), bukan contoh template.
     drawDynamicApprovals(page, request, qrImage, { regular, bold });
   });

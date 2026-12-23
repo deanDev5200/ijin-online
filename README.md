@@ -132,6 +132,8 @@ to Guru and Pegawai accounts.
   Students choose a Pembina or Matta Pitta where required.
 - Requests move to `APPROVED` after every configured stage approves; a rejection
   stops the approval chain.
+- Approved PDF forms retain the supplied templates and fill in the request
+  details. Their QR code opens `http://202.162.215.133:3005/riwayat-request`.
 - Rejection requires a note. A requester can cancel while the request is still
   pending.
 - Creation, decision, and cancellation create notifications for the students
