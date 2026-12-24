@@ -228,7 +228,8 @@ function drawTableStudents(
   students.forEach(({ student }, index) => {
     const y = rows.firstY - index * rows.gap;
     const profile = student.studentProfile;
-    drawText(page, student.fullName, rows.columns[0], y, font, 12, 196);
+    const nameX = templatePage === 2 ? 116 : rows.columns[0];
+    drawText(page, student.fullName, nameX, y, font, 12, 196);
     drawText(page, profile?.nis, rows.columns[1], y, font, 12, 62);
     drawText(page, profile?.kelas, rows.columns[2], y, font, 12, 68);
     if (templatePage === 0) {
@@ -399,12 +400,19 @@ function getApprovalLabel(
 }
 
 function drawSchoolActivityTitle(page: PDFPage, bold: PDFFont): void {
-  coverField(page, 150, 774, 312, 19);
+  page.drawRectangle({
+    x: 175,
+    y: 752,
+    width: 262,
+    height: 26,
+    color: WHITE,
+    borderColor: WHITE,
+  });
   drawCenteredText(
     page,
     "FORM DISPENSASI KEGIATAN SEKOLAH",
     page.getWidth() / 2,
-    774,
+    768,
     bold,
     12,
     page.getWidth() - 100,
@@ -483,8 +491,15 @@ function drawStudentTableHeader(
 ): void {
   if (templatePage !== 2) return;
 
-  coverField(page, 367, 696, 36, 12);
-  drawCenteredText(page, "NIS", 385, 696, bold, 10, 36);
+  page.drawRectangle({
+    x: 354,
+    y: 692,
+    width: 68,
+    height: 12,
+    color: WHITE,
+    borderColor: WHITE,
+  });
+  drawCenteredText(page, "NIS", 388, 696, bold, 10, 36);
 }
 
 function drawFormFields(
