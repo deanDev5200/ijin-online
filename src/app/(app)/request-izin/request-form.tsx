@@ -535,6 +535,12 @@ export function PermissionRequestForm({
                 pengajuan dapat diajukan paling lambat 1 hari sebelum akan
                 melakukan dispensasi
               </p>
+              {needsDepartureTime && needsReturnTime ? (
+                <p className="mt-1">
+                  Durasi izin pulang maksimal 1x24 jam. Contoh: pulang pukul
+                  07.00, kedatangan paling lambat pukul 07.00 keesokan harinya.
+                </p>
+              ) : null}
             </div>
           </CardHeader>
           <CardContent className="space-y-4">

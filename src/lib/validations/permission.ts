@@ -8,6 +8,7 @@ import {
   type PermissionTypeConfig,
 } from "@/lib/permissions/config";
 import { compactDepositItems } from "@/lib/permissions/deposit-items";
+import { addDaysToDateOnly } from "@/lib/permissions/dates";
 
 export const dateOnlySchema = z
   .string()
@@ -162,7 +163,21 @@ export function createPermissionSchema(
         });
       }
 
-      if (hasField(config, "endDate") && data.endDate < data.startDate) {
+      const parsedStartDate = dateOnlySchema.safeParse(data.startDate);
+      const parsedEndDate = dateOnlySchema.safeParse(data.endDate);
+      const parsedDepartureTime = hasField(config, "departureTime")
+        ? timeOfDaySchema.safeParse(data.departureTime)
+        : null;
+      const parsedReturnTime = hasField(config, "returnTime")
+        ? timeOfDaySchema.safeParse(data.returnTime)
+        : null;
+
+      if (
+        hasField(config, "endDate") &&
+        parsedStartDate.success &&
+        parsedEndDate.success &&
+        data.endDate < data.startDate
+      ) {
         ctx.addIssue({
           code: "custom",
           message: `${fieldLabel(config, "endDate")} tidak boleh sebelum ${fieldLabel(config, "startDate")}.`,
@@ -170,43 +185,54 @@ export function createPermissionSchema(
         });
       }
 
-      if (hasField(config, "departureTime")) {
-        const parsed = timeOfDaySchema.safeParse(data.departureTime);
-
-        if (!parsed.success) {
-          ctx.addIssue({
-            code: "custom",
-            message: `${fieldLabel(config, "departureTime")} menggunakan format HH:MM.`,
-            path: ["departureTime"],
-          });
-        }
+      if (parsedDepartureTime && !parsedDepartureTime.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${fieldLabel(config, "departureTime")} menggunakan format HH:MM.`,
+          path: ["departureTime"],
+        });
       }
 
-      if (hasField(config, "returnTime")) {
-        const parsed = timeOfDaySchema.safeParse(data.returnTime);
-
-        if (!parsed.success) {
-          ctx.addIssue({
-            code: "custom",
-            message: `${fieldLabel(config, "returnTime")} menggunakan format HH:MM.`,
-            path: ["returnTime"],
-          });
-        }
+      if (parsedReturnTime && !parsedReturnTime.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${fieldLabel(config, "returnTime")} menggunakan format HH:MM.`,
+          path: ["returnTime"],
+        });
       }
 
       if (
-        hasField(config, "departureTime") &&
-        hasField(config, "returnTime") &&
-        data.startDate === data.endDate &&
-        data.returnTime &&
-        data.departureTime &&
-        data.returnTime <= data.departureTime
+        parsedStartDate.success &&
+        parsedEndDate.success &&
+        parsedDepartureTime?.success &&
+        parsedReturnTime?.success
       ) {
-        ctx.addIssue({
-          code: "custom",
-          message: `${fieldLabel(config, "returnTime")} harus setelah ${fieldLabel(config, "departureTime")}.`,
-          path: ["returnTime"],
-        });
+        if (
+          data.startDate === data.endDate &&
+          parsedReturnTime.data <= parsedDepartureTime.data
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            message: `${fieldLabel(config, "returnTime")} harus setelah ${fieldLabel(config, "departureTime")}.`,
+            path: ["returnTime"],
+          });
+        }
+
+        const latestReturnDate = addDaysToDateOnly(data.startDate, 1);
+
+        if (
+          data.endDate > latestReturnDate ||
+          (data.endDate === latestReturnDate &&
+            parsedReturnTime.data > parsedDepartureTime.data)
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Durasi izin pulang maksimal 1x24 jam setelah jam pulang.",
+            path: [
+              data.endDate > latestReturnDate ? "endDate" : "returnTime",
+            ],
+          });
+        }
       }
 
       if (hasField(config, "time")) {

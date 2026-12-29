@@ -217,13 +217,18 @@ export async function createPermissionRequestAction(
     };
   }
 
-  if (countDaysInclusive(data.startDate, data.endDate) > settings.maxRangeDays) {
+  const maxRangeDays =
+    hasField(config, "departureTime") && hasField(config, "returnTime")
+      ? Math.max(settings.maxRangeDays, 2)
+      : settings.maxRangeDays;
+
+  if (countDaysInclusive(data.startDate, data.endDate) > maxRangeDays) {
     return {
       status: "error",
       message: "Durasi izin melebihi batas yang ditetapkan.",
       fieldErrors: {
         endDate: [
-          `Durasi izin maksimal ${settings.maxRangeDays} hari kalender.`,
+          `Durasi izin maksimal ${maxRangeDays} hari kalender.`,
         ],
       },
       values,
