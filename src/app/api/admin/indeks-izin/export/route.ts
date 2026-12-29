@@ -121,7 +121,7 @@ export async function GET(request: Request) {
   ]);
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "E-Dispen";
+  workbook.creator = "SIMPATI";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Indeks Izin", {

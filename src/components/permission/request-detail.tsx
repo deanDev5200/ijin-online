@@ -123,7 +123,7 @@ export function RequestDetail({
   const currentApproval = getCurrentApproval(request);
   const schoolName =
     process.env.NEXT_PUBLIC_SCHOOL_NAME?.trim() || "Sekolah Asrama";
-  const appName = process.env.NEXT_PUBLIC_APP_NAME?.trim() || "E-Dispen";
+  const appName = process.env.NEXT_PUBLIC_APP_NAME?.trim() || "SIMPATI";
   const usesSplitTimes =
     hasField(config, "departureTime") || hasField(config, "returnTime");
   const depositItems = parseDepositItems(request.depositItems);

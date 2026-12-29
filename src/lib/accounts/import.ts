@@ -472,7 +472,7 @@ function addImportGuideSheet(workbook: ExcelJS.Workbook): void {
 /** Satu template untuk siswa dan tenaga pendidik, masing-masing pada sheet tersendiri. */
 export async function buildAccountImportTemplate(): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "E-Dispen";
+  workbook.creator = "SIMPATI";
   workbook.created = new Date();
 
   addStudentImportSheet(workbook);

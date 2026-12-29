@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "E-Dispen";
+const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "SIMPATI";
 const schoolName = process.env.NEXT_PUBLIC_SCHOOL_NAME ?? "Sekolah Asrama";
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: `%s · ${appName}`,
   },
   description:
-    "Sistem perizinan asrama digital untuk mengajukan, menyetujui, dan memantau izin siswa.",
+    "SIMPATI (Sistem Informasi Manajemen Perizinan Terintegrasi) untuk mengajukan, menyetujui, dan memantau izin siswa.",
   applicationName: appName,
   authors: [{ name: schoolName }],
 };

@@ -32,13 +32,13 @@ export default async function PermissionVerificationPage({
       <div className="mx-auto w-full max-w-5xl space-y-4">
         <p className="flex items-center justify-center gap-2 text-center text-xs text-slate-600">
           <ShieldCheck className="size-4 text-emerald-700" />
-          Detail izin dibuka melalui QR verifikasi E-Dispen.
+          Detail izin dibuka melalui QR verifikasi SIMPATI.
         </p>
         <RequestDetail request={request} />
         <p className="text-center text-xs text-slate-500">
           Untuk mengelola pengajuan,{" "}
           <Link href="/login" className="font-medium text-primary hover:underline">
-            masuk ke aplikasi E-Dispen
+            masuk ke aplikasi SIMPATI
           </Link>
           .
         </p>

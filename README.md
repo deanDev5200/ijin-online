@@ -1,4 +1,6 @@
-# E-Dispen
+# SIMPATI
+
+SIMPATI stands for Sistem Informasi Manajemen Perizinan Terintegrasi.
 
 A school dormitory permission-request system with a Bahasa Indonesia interface.
 Students choose a permission type; each type has its own form fields, labels,
@@ -50,7 +52,7 @@ ADMIN_USERNAME="admin"
 ADMIN_PASSWORD="123456"
 ADMIN_FULL_NAME="Administrator"
 NEXT_PUBLIC_SCHOOL_NAME="Sekolah Asrama"
-NEXT_PUBLIC_APP_NAME="E-Dispen"
+NEXT_PUBLIC_APP_NAME="SIMPATI"
 SEED_DEMO="true"
 ```
 

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { Loader2, LogIn, UserRound } from "lucide-react";
+import { LockKeyhole, Loader2, LogIn, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ function SubmitButton() {
     <Button
       type="submit"
       size="lg"
-      className="h-10 w-full rounded-2xl bg-linear-to-r from-blue-600 via-blue-500 to-indigo-600 text-base font-semibold text-white shadow-lg shadow-blue-500/30 transition-all duration-150 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/35 active:scale-[0.98] lg:h-12"
+      className="h-10 w-full rounded-full bg-linear-to-r from-blue-600 via-blue-500 to-indigo-600 text-base font-semibold text-white shadow-lg shadow-blue-500/30 transition-all duration-150 hover:from-blue-700 hover:via-blue-600 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-600/35 active:scale-[0.98] lg:h-[3.25rem] lg:rounded-xl lg:text-lg lg:[&_svg]:size-5"
       disabled={pending}
     >
       {pending ? (
@@ -54,11 +54,14 @@ export function LoginForm({
 
   return (
     <div className="space-y-3 lg:space-y-4">
-      <form action={formAction} className="space-y-3 lg:space-y-4" noValidate>
+      <form action={formAction} className="space-y-2 lg:space-y-5" noValidate>
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         <div className="space-y-1 lg:space-y-1.5">
-          <Label htmlFor="username" className="font-semibold text-blue-950">
+          <Label
+            htmlFor="username"
+            className="font-semibold text-blue-950 lg:text-[15px] lg:leading-[19px]"
+          >
             Username
           </Label>
           <div className="relative">
@@ -76,7 +79,7 @@ export function LoginForm({
               minLength={3}
               maxLength={20}
               aria-invalid={Boolean(usernameError)}
-              className="h-10 rounded-2xl border-slate-200/80! bg-slate-50/80! pl-11 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15 lg:h-12"
+              className="h-10 rounded-full border-slate-200/80! bg-slate-50/80! pl-11 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15 lg:h-[3.25rem] lg:rounded-lg lg:text-base"
             />
           </div>
           {usernameError ? (
@@ -86,23 +89,29 @@ export function LoginForm({
 
         <div className="space-y-1 lg:space-y-1.5">
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="password" className="font-semibold text-blue-950">
+            <Label
+              htmlFor="password"
+              className="font-semibold text-blue-950 lg:text-[15px] lg:leading-[19px]"
+            >
               Password
             </Label>
-            <span className="text-xs text-blue-600">
+            <span className="text-xs text-blue-600 lg:text-[13px]">
               Minimal 6 karakter
             </span>
           </div>
-          <PasswordInput
-            id="password"
-            name="password"
-            autoComplete="current-password"
-            placeholder="Masukkan password"
-            required
-            maxLength={72}
-            aria-invalid={Boolean(passwordError)}
-            className="h-10 rounded-2xl border-slate-200/80! bg-slate-50/80! pr-14 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15 lg:h-12"
-          />
+          <div className="relative">
+            <LockKeyhole className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-5 -translate-y-1/2 text-blue-500" />
+            <PasswordInput
+              id="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="Masukkan password"
+              required
+              maxLength={72}
+              aria-invalid={Boolean(passwordError)}
+              className="h-10 rounded-full border-slate-200/80! bg-slate-50/80! pl-11 pr-14 text-base transition-all hover:border-blue-300 focus-visible:border-blue-500! focus-visible:bg-white! focus-visible:ring-4 focus-visible:ring-blue-500/15 lg:h-[3.25rem] lg:rounded-lg lg:text-base"
+            />
+          </div>
           {passwordError ? (
             <p className="text-xs text-destructive">{passwordError}</p>
           ) : null}

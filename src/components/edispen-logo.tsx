@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 type EdispenLogoProps = {
   /**
-   * `full` shows the emblem together with the "E-Dispen" wordmark. `mark` shows
+   * `full` shows the emblem together with the "SIMPATI" wordmark. `mark` shows
    * only the emblem and is used where space is tight, such as the app header.
    */
   variant?: "full" | "mark";
@@ -15,19 +15,19 @@ type EdispenLogoProps = {
 const LOGO_ASSETS = {
   full: {
     src: "/brand/edispen-logo.png",
-    width: 544,
-    height: 447,
-    alt: "E-Dispen",
+    width: 768,
+    height: 768,
+    alt: "SIMPATI",
   },
   mark: {
     src: "/brand/edispen-mark.png",
-    width: 416,
-    height: 322,
+    width: 640,
+    height: 500,
     alt: "",
   },
 } as const;
 
-/** Logo E-Dispen with a transparent background. */
+/** SIMPATI logo with a transparent background. */
 export function EdispenLogo({
   variant = "mark",
   className,

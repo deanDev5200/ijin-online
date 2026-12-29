@@ -176,7 +176,7 @@ export async function buildAccountExportWorkbook(
   const groups = groupAccountsByKelas(accounts);
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "E-Dispen";
+  workbook.creator = "SIMPATI";
   workbook.created = new Date();
 
   const { filters } = meta;
@@ -246,7 +246,7 @@ export async function buildStaffExportWorkbook(
   });
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "E-Dispen";
+  workbook.creator = "SIMPATI";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Akun Pendidik", {
