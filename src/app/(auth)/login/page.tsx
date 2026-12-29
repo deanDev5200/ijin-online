@@ -106,7 +106,7 @@ export default async function LoginPage({
 
           <div className="space-y-2.5 [@media(max-height:640px)]:space-y-1.5">
             <h1 className="text-[clamp(1.65rem,2.8vh_+_0.95rem,2.5rem)] leading-[1.15] font-bold tracking-tight text-balance text-white">
-              Proses dispensasi lebih cepat, transparan, dan rapi.
+              Proses dispensasi lebih cepat, transparan, dan akuntabel.
             </h1>
             <p className="max-w-lg text-[15px] leading-relaxed text-blue-100/90 [@media(max-height:680px)]:text-[13px]">
               Ajukan dispensasi kegiatan, pantau persetujuan, dan simpan riwayat
